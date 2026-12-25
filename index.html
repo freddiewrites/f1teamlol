@@ -8,7 +8,9 @@
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Random F1 team name generator">
   <meta property="og:description" content="You’ve got mail from an F1 team with too many sponsors.">
-  <link rel="icon" href="favicon.png">
+  <link rel="icon" href="favicon.png" sizes="96x96">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
@@ -16,7 +18,8 @@
 <body>
   <header>
     <button id="inbox-button" type="button" aria-expanded="false" aria-controls="inbox">Inbox</button>
-    <p>Random F1 team name generator</p>
+    <p><span>Random </span>F1 team name generator</p>
+    <button id="help-button" type="button" aria-haspopup="dialog">What is this?</button>
   </header>
 
   <nav id="inbox" aria-label="Inbox">
@@ -74,6 +77,47 @@
       <button id="forward" type="button">Forward</button>
     </div>
   </main>
+
+  <!-- The controls in here are pictures of the real ones, so everything fits on a phone. -->
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="help-top">
+      <h2 id="help-title">What is this?</h2>
+      <button id="help-close" type="button">Close</button>
+    </div>
+    <p>F1 teams keep adding sponsors to their names. This site makes up even sillier ones and announces them by email. It’s a parody, and none of these teams are real.</p>
+    <ul>
+      <li class="wide">
+        <span class="example" aria-hidden="true"><span class="sample-name">Scuderia <mark>Greggs</mark> <u>HSBC</u> Racing</span></span>
+        <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
+        <p><b>Tap a sponsor</b> to keep it. Tap it again to let it go.</p>
+      </li>
+      <li>
+        <span class="example" aria-hidden="true"><span class="sample"><i>−</i>3 sponsors<i>+</i></span></span>
+        <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
+        <p><b>Add or remove</b> sponsors.</p>
+      </li>
+      <li>
+        <span class="example" aria-hidden="true"><span class="sample arrow-sample">Anywhere</span></span>
+        <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
+        <p><b>Choose where</b> sponsors come from.</p>
+      </li>
+      <li>
+        <span class="example" aria-hidden="true"><span class="sample main-sample">Send me another</span></span>
+        <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
+        <p><b>Get a new name</b> around the ones you kept.</p>
+      </li>
+      <li>
+        <span class="example" aria-hidden="true"><span class="sample">Forward</span></span>
+        <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
+        <p><b>Share this email</b> with a friend.</p>
+      </li>
+      <li>
+        <span class="example" aria-hidden="true"><span class="inbox-sample">Inbox</span></span>
+        <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
+        <p><b>Go back</b> to a name you liked.</p>
+      </li>
+    </ul>
+  </dialog>
 
   <div id="toast" role="status"></div>
   <noscript>This one needs JavaScript to come up with names.</noscript>

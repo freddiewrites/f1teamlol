@@ -308,6 +308,18 @@ if ('speechSynthesis' in window) {
   $('radio').hidden = true;
 }
 
+// --- "What is this?" ---
+
+$('help-button').addEventListener('click', () => $('help').showModal());
+$('help-close').addEventListener('click', () => $('help').close());
+// Clicking the dimmed page around the box closes it too.
+$('help').addEventListener('click', (event) => {
+  const box = $('help').getBoundingClientRect();
+  const inside = event.clientX >= box.left && event.clientX <= box.right
+    && event.clientY >= box.top && event.clientY <= box.bottom;
+  if (event.target === $('help') && !inside) $('help').close();
+});
+
 // --- Start ---
 
 const first = teamFromQuery(location.search) ?? generateTeam(options());
