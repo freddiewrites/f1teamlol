@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BRANDS, BRANDS_BY_ID } from '../js/brands.js';
 import {
-  generateTeam, MAX_SPONSORS, nameParts, REGIONS, resizeTeam, STYLES, teamFromQuery, teamName, teamToQuery,
+  generateTeam, MAX_SPONSORS, nameParts, nextTeam, REGIONS, STYLES, teamFromQuery, teamName, teamToQuery,
 } from '../js/generator.js';
 import { NOTES, noteFromQuery, releaseAsText, writeRelease } from '../js/release.js';
 import { keystrokes, LONGEST_TYPING } from '../js/typing.js';
@@ -92,14 +92,22 @@ test('team words only go at the start or end, never between sponsors', () => {
   assert.equal(seen.size, Object.keys(STYLES).length);
 });
 
-test('adding a sponsor keeps the others, and removing one spares held sponsors', () => {
+test('held sponsors stay and every other one is new, whatever happens to the length', () => {
+  const team = { brands: ['greggs', 'hsbc', 'nandos'], style: 'racing', region: 'uk' };
+  for (const change of [-1, 0, 1]) {
+    for (let run = 0; run < 100; run++) {
+      const { brands } = nextTeam(team, { region: 'uk', change, held: ['hsbc'], recent: team.brands });
+      assert.equal(brands.length, 3 + change);
+      assert.equal(brands[1], 'hsbc');
+      assert.ok(!brands.includes('greggs') && !brands.includes('nandos'));
+    }
+  }
+});
+
+test('making a name shorter drops a held sponsor only when they are all held', () => {
   const team = { brands: ['greggs', 'hsbc', 'nandos'], style: 'racing' };
-  const bigger = resizeTeam(team, 1);
-  assert.deepEqual(bigger.brands.slice(0, 3), team.brands);
-  assert.equal(new Set(bigger.brands).size, 4);
-  assert.equal(bigger.style, 'racing');
-  assert.deepEqual(resizeTeam(team, -1, { held: ['nandos'] }).brands, ['greggs', 'nandos']);
-  assert.deepEqual(resizeTeam(team, -1, { held: team.brands }).brands, ['greggs', 'hsbc']);
+  assert.deepEqual(nextTeam(team, { change: -1, held: ['greggs', 'nandos'] }).brands, ['greggs', 'nandos']);
+  assert.deepEqual(nextTeam(team, { change: -1, held: team.brands }).brands, ['greggs', 'hsbc']);
 });
 
 test('the same team always gets the same email', () => {

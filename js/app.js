@@ -1,6 +1,8 @@
 // Connects the page to the generator: listens for clicks, then updates what you see.
 
-import { generateTeam, MAX_SPONSORS, nameParts, resizeTeam, STYLES, teamFromQuery, teamName, teamToQuery } from './generator.js';
+import {
+  generateTeam, leavingPosition, MAX_SPONSORS, nameParts, nextTeam, STYLES, teamFromQuery, teamName, teamToQuery,
+} from './generator.js';
 import { BRANDS_BY_ID } from './brands.js';
 import { releaseImage } from './image.js';
 import { NOTES, noteFromQuery, releaseAsText, writeRelease } from './release.js';
@@ -115,8 +117,10 @@ function renderInbox() {
 }
 
 function renderControls() {
-  const count = state.open.team.brands.length;
-  const allHeld = state.held.size === count;
+  // While a new name is being typed, show its number of sponsors straight away.
+  const { brands } = waitingTeam ?? state.open.team;
+  const count = brands.length;
+  const allHeld = brands.every((id) => state.held.has(id));
   $('count').textContent = count === 1 ? '1 sponsor' : `${count} sponsors`;
   $('fewer').disabled = count === 1;
   $('more').disabled = count === MAX_SPONSORS;
@@ -178,13 +182,14 @@ const wordsOf = (team, ids) => [
 function typeInto(team) {
   const old = state.open.team;
   waitingTeam = team;
+  renderControls();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finishTyping();
 
   // Line the two names up. If one is shorter, leave a gap where the extra sponsor goes.
   const before = [...old.brands];
   const after = [...team.brands];
   if (after.length > before.length) before.push(null);
-  if (after.length < before.length) after.splice(before.findIndex((id) => !after.includes(id)), 0, null);
+  if (after.length < before.length) after.splice(leavingPosition(before, [...state.held]), 0, null);
   const keys = keystrokes(wordsOf(old, before), wordsOf(team, after));
 
   document.body.classList.add('typing');
@@ -209,9 +214,7 @@ function typeInto(team) {
 
 $('another').addEventListener('click', () => {
   if (finishTyping()) return; // a second click skips the typing
-  const { brands } = state.open.team;
-  const keep = Object.fromEntries([...brands.entries()].filter(([, id]) => state.held.has(id)));
-  typeInto(generateTeam({ ...options(), count: brands.length, keep }));
+  typeInto(nextTeam(state.open.team, { ...options(), held: [...state.held] }));
 });
 
 $('subject').addEventListener('click', (event) => {
@@ -226,7 +229,7 @@ function resize(change) {
   finishTyping();
   const { team } = state.open;
   const target = team.brands.length + change;
-  if (target >= 1 && target <= MAX_SPONSORS) typeInto(resizeTeam(team, change, { ...options(), held: [...state.held] }));
+  if (target >= 1 && target <= MAX_SPONSORS) typeInto(nextTeam(team, { ...options(), change, held: [...state.held] }));
 }
 $('fewer').addEventListener('click', () => resize(-1));
 $('more').addEventListener('click', () => resize(1));
