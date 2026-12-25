@@ -1,4 +1,4 @@
-// Turns a team into the short code in "SGH Racing Communications", and avoids codes that
+// Turns a team into the short code in "SGH Racing", and avoids codes that
 // spell something unfortunate.
 //
 // The words to avoid are in ROT13, so this file isn't a page of insults. ROT13 swaps each

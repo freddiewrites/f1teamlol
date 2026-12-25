@@ -106,7 +106,7 @@ function renderInbox() {
     if (email === state.open) button.setAttribute('aria-current', 'true');
     if (!email.read) button.classList.add('unread');
     button.append(
-      make('b', email.release.sender.replace(' Communications', '')),
+      make('b', email.release.sender),
       make('time', clock(email.time)),
       make('span', `${email.release.name} ${email.release.headline}`),
     );
@@ -121,16 +121,11 @@ function renderControls() {
   const { brands } = waitingTeam ?? state.open.team;
   const count = brands.length;
   const allHeld = brands.every((id) => state.held.has(id));
-  $('count').textContent = count === 1 ? '1 sponsor' : `${count} sponsors`;
+  $('count').textContent = count;
   $('fewer').disabled = count === 1;
   $('more').disabled = count === MAX_SPONSORS;
   // Looks disabled but can still be pressed, so it can explain itself.
   $('another').setAttribute('aria-disabled', allHeld);
-  $('hint').textContent = allHeld
-    ? 'You’re keeping everyone. Let one go to get a new name.'
-    : state.held.size
-      ? 'Highlighted sponsors stay for the next email.'
-      : 'Tap a sponsor in the subject line to keep it.';
 }
 
 function render() {
@@ -274,7 +269,7 @@ $('unsubscribe').addEventListener('click', () => {
   toast('Done. You’re now subscribed to three more teams.');
 });
 
-// --- Forwarding ---
+// --- Sharing ---
 
 async function copy(text, message) {
   try {
@@ -306,7 +301,7 @@ let picture = null; // the picture of the email being forwarded, once it's ready
 let note = ''; // the note going with it
 
 // Phones go straight to the share menu. Everything else gets a box with something to copy.
-$('forward').addEventListener('click', async () => {
+$('share').addEventListener('click', async () => {
   finishTyping();
   const { team, release } = state.open;
   note = randomNote(note);
@@ -320,22 +315,22 @@ $('forward').addEventListener('click', async () => {
     const content = file ? { files: [file], text: `${note}\n${url}` } : { text, url };
     if (await openShareMenu(content)) return;
   }
-  $('forward-text').textContent = `${text}\n${url}`;
-  $('forward-box').showModal();
+  $('share-text').textContent = `${text}\n${url}`;
+  $('share-box').showModal();
 });
 
 $('send').addEventListener('click', () => {
-  $('forward-box').close();
-  copy($('forward-text').textContent, 'Copied. Now paste it to a friend.');
+  $('share-box').close();
+  copy($('share-text').textContent, 'Copied. Now paste it to a friend.');
 });
 
 $('copy').addEventListener('click', () => {
-  $('forward-box').close();
+  $('share-box').close();
   copy(releaseAsText(state.open.release, linkTo(state.open.team)), 'Email text copied');
 });
 
 $('picture').addEventListener('click', async () => {
-  $('forward-box').close();
+  $('share-box').close();
   const file = await picture;
   if (!file) return toast('Couldn’t make the picture. Please try again.');
   const url = URL.createObjectURL(file);
@@ -376,6 +371,15 @@ $('contact').addEventListener('click', (event) => {
 // --- Boxes that open over the page ---
 
 $('help-button').addEventListener('click', () => $('help').showModal());
+
+$('settings-button').addEventListener('click', (event) => {
+  finishTyping();
+  // On bigger screens the box opens just above the button. Phones ignore this and use the bottom of the screen.
+  const button = event.currentTarget.getBoundingClientRect();
+  $('settings').style.setProperty('--right', `${document.documentElement.clientWidth - button.right}px`);
+  $('settings').style.setProperty('--bottom', `${innerHeight - button.top + 12}px`);
+  $('settings').showModal();
+});
 
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector('.close').addEventListener('click', () => dialog.close());
