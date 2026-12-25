@@ -293,6 +293,12 @@ async function openShareMenu(content) {
 
 const hasShareMenu = () => Boolean(navigator.share) && isTouch();
 
+/** Some browsers have a share menu that only takes text, so ask before attaching a picture. */
+const canSharePictures = () =>
+  hasShareMenu() && Boolean(navigator.canShare?.({ files: [new File([''], 'test.png', { type: 'image/png' })] }));
+
+let picture = null; // the picture of the email being forwarded, once it's ready
+
 $('notes').append(...NOTES.map((note, i) => {
   const label = make('label');
   label.append(make('input', '', { type: 'radio', name: 'note', value: i }), make('span', note));
@@ -302,6 +308,9 @@ $('notes').append(...NOTES.map((note, i) => {
 $('forward').addEventListener('click', () => {
   finishTyping();
   const { name, headline } = state.open.release;
+  // Make the picture now, because phones only open the share menu right after a tap.
+  picture = releaseImage(state.open.release).catch(() => null);
+  $('picture').hidden = canSharePictures(); // it goes along with the message instead
   $('forward-subject').textContent = `Fwd: ${name} ${headline}`;
   $('send').textContent = hasShareMenu() ? 'Send it' : 'Copy it';
   // Start on a random note, so there's always a joke ready to go.
@@ -316,7 +325,10 @@ $('send').addEventListener('click', async () => {
   const text = `${note}\n\nFwd: ${release.name} ${release.headline}`;
   const url = linkTo(team, note);
   $('forward-box').close();
-  if (hasShareMenu() && await openShareMenu({ text, url })) return;
+  const file = canSharePictures() && await picture;
+  // Apps are more likely to keep the link with a picture if it's part of the text.
+  const content = file ? { files: [file], text: `${text}\n${url}` } : { text, url };
+  if (hasShareMenu() && await openShareMenu(content)) return;
   copy(`${text}\n${url}`, 'Copied. Now paste it to a friend.');
 });
 
@@ -327,15 +339,11 @@ $('copy').addEventListener('click', () => {
 
 $('picture').addEventListener('click', async () => {
   $('forward-box').close();
-  try {
-    const file = await releaseImage(state.open.release);
-    if (isTouch() && navigator.canShare?.({ files: [file] }) && await openShareMenu({ files: [file] })) return;
-    const url = URL.createObjectURL(file);
-    make('a', '', { href: url, download: file.name }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  } catch {
-    toast('Couldn’t make the picture. Please try again.');
-  }
+  const file = await picture;
+  if (!file) return toast('Couldn’t make the picture. Please try again.');
+  const url = URL.createObjectURL(file);
+  make('a', '', { href: url, download: file.name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 });
 
 if ('speechSynthesis' in window) {
