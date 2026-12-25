@@ -236,8 +236,7 @@ $('more').addEventListener('click', () => resize(1));
 
 $('region').addEventListener('change', () => {
   finishTyping();
-  state.held.clear();
-  typeInto(generateTeam({ ...options(), count: state.open.team.brands.length }));
+  typeInto(nextTeam(state.open.team, { ...options(), held: [...state.held] }));
 });
 
 // On phones the inbox and the email take turns. On bigger screens you see both.

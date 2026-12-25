@@ -39,7 +39,7 @@ test('every region and length gives the right number of different sponsors', () 
 
 test('a country only uses its own brands and global ones', () => {
   for (const team of manyTeams({ region: 'uk' })) {
-    for (const id of team.brands) assert.ok(['uk', 'global'].includes(BRANDS_BY_ID.get(id).region));
+    for (const id of team.brands) assert.ok(BRANDS_BY_ID.get(id).regions.some((region) => ['uk', 'global'].includes(region)));
   }
 });
 
@@ -135,7 +135,8 @@ test('a share link brings back the same team', () => {
 
 test('the commentator line uses the units for the region', () => {
   const expected = {
-    all: /320 km\/h.* meters/, us: /200 mph.* feet/, uk: /200 mph.* yards/, au: /320 km\/h.* meters/, dotcom: /200 mph.* feet/,
+    all: /320 km\/h.* meters/, us: /200 mph.* feet/, uk: /200 mph.* yards/, au: /320 km\/h.* meters/, valley: /200 mph.* feet/,
+    yc: /200 mph.* feet/, dotcom: /200 mph.* feet/,
   };
   for (const region of REGIONS) assert.match(writeRelease(generateTeam({ region })).paragraphs.at(-1), expected[region]);
 });
@@ -171,4 +172,26 @@ test('typing changes only the words that are different, and ends on the new name
 test('typing a very long name still finishes quickly', () => {
   const long = Array(6).fill('National Geographic');
   assert.ok(keystrokes(long, long.map((word) => `${word}!`.replace('N', 'n'))).at(-1).time <= LONGEST_TYPING + 1);
+});
+
+test('Silicon Valley, Y Combinator and dot-com names only use sponsors from that list', () => {
+  for (const region of ['valley', 'yc', 'dotcom']) {
+    for (const team of manyTeams({ region, count: 4 })) {
+      for (const id of team.brands) assert.ok(BRANDS_BY_ID.get(id).regions.includes(region), `${id} in ${region}`);
+    }
+  }
+});
+
+test('a brand can belong to more than one region', () => {
+  assert.deepEqual(BRANDS_BY_ID.get('airbnb').regions, ['global', 'valley', 'yc']);
+});
+
+test('a held sponsor stays when the region changes, and the rest come from the new region', () => {
+  const team = { brands: ['greggs', 'hsbc', 'nandos'], style: 'racing', region: 'uk' };
+  for (let i = 0; i < 200; i++) {
+    const { brands, region } = nextTeam(team, { region: 'yc', held: ['hsbc'], recent: team.brands });
+    assert.equal(region, 'yc');
+    assert.equal(brands[1], 'hsbc');
+    for (const id of [brands[0], brands[2]]) assert.ok(BRANDS_BY_ID.get(id).regions.includes('yc'));
+  }
 });
