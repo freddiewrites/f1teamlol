@@ -27,15 +27,26 @@ Then open <http://localhost:8000>. Opening `index.html` directly won't work, bec
 | `link-card.png` | The picture chat apps show with a link |
 | `CNAME` | Tells GitHub Pages the site's web address |
 | `js/app.js` | Connects the buttons to everything above |
+| `scripts/stamp.js` | Updates the file versions in `index.html` |
 | `tests/` | Checks that the rules still work |
 
 ## Check your changes
+
+If you changed `styles.css` or anything in `js/`, run this first:
+
+```sh
+npm run stamp
+```
+
+It updates the versions in `index.html`, such as `styles.css?v=3f9a1c20`. Browsers save files for about 10 minutes, and a new version makes them fetch the new files right away. Without it, somebody could get the new page with the old styles.
+
+Then run the tests, which also check that you didn't forget:
 
 ```sh
 npm test
 ```
 
-This needs [Node.js](https://nodejs.org) 22 or later.
+Both need [Node.js](https://nodejs.org) 22 or later.
 
 GitHub also runs these on every pull request that isn't a draft. The steps are in `.github/workflows/tests.yml`.
 
