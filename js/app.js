@@ -1,134 +1,142 @@
 // Connects the page to the generator: listens for clicks, then updates what you see.
 
-import { drawCar, LIVERIES } from './car.js';
-import { generateTeam, nameParts, teamFromQuery, teamName, teamToQuery } from './generator.js';
+import { generateTeam, MAX_SPONSORS, nameParts, resizeTeam, teamFromQuery, teamName, teamToQuery } from './generator.js';
 import { teamImage } from './image.js';
+import { LIVERIES } from './liveries.js';
+import { releaseAsText, writeRelease } from './release.js';
 
 const $ = (id) => document.getElementById(id);
-const RIVALS = 10;
+const LIGHTS = 5;
+const LIGHT_DELAY = 130; // milliseconds between start lights
 const REMEMBERED_BRANDS = 24;
-
-const BUDGETS = [
-  'One sponsor. Very 1960s.',
-  'Two sponsors. Restrained.',
-  'Three sponsors. About right these days.',
-  'Four sponsors. The commentators are struggling.',
-  'Five sponsors. There’s no room left on the car.',
-  'Six sponsors. The accountants would like a word.',
-];
+const RIVALS = 4;
 
 // Everything the page needs to remember. Change this, then call render().
 const state = {
   team: null,
+  release: null, // the press release for that team
   previous: [], // teams you can go back to
-  kept: new Set(), // brand ids you've chosen to keep
+  held: new Set(), // ids of the sponsors you're holding
   recent: [], // brand ids used lately, so they don't come straight back
   rivals: [],
 };
 
-const settings = () => ({ region: $('region').value, count: Number($('sponsors').value) });
+const options = () => ({ region: $('region').value, recent: state.recent });
+const isTouch = () => matchMedia('(pointer: coarse)').matches;
 
-function newTeam() {
-  const keep = {};
-  state.team?.brands.forEach((id, position) => {
-    if (state.kept.has(id)) keep[position] = id;
-  });
-  const team = generateTeam({
-    ...settings(), keep, recent: state.recent, avoidLivery: state.team?.livery ?? null,
-  });
-  state.recent = [...team.brands, ...state.recent].slice(0, REMEMBERED_BRANDS);
-  return team;
+/** Makes a team the current one, remembering the one it replaces. */
+function show(team) {
+  if (state.team) state.previous.push(state.team);
+  setTeam(team);
+}
+
+function setTeam(team) {
+  state.team = team;
+  state.release = writeRelease(team);
+  state.recent = [...new Set([...team.brands, ...state.recent])].slice(0, REMEMBERED_BRANDS);
+  // Let go of any sponsor that's no longer in the name.
+  state.held = new Set(team.brands.filter((id) => state.held.has(id)));
+  history.replaceState(null, '', teamToQuery(team));
+  render();
+  $('announcer').textContent = teamName(team);
+}
+
+// --- Drawing the page ---
+
+/** Makes an element with some text and attributes in one go. */
+function make(tag, text = '', attributes = {}) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  return element;
+}
+
+function renderHeadline() {
+  const pieces = nameParts(state.team).map((part) => (part.type === 'word'
+    ? make('span', part.text, { class: 'word' })
+    : make('button', part.text, {
+      type: 'button', 'data-hold': part.id, 'aria-pressed': state.held.has(part.id), title: 'Hold this sponsor',
+    })));
+  // Spaces between the pieces let the name wrap and copy like normal text.
+  $('name').replaceChildren(...pieces.flatMap((piece) => [piece, ' ']));
+  $('headline').textContent = state.release.headline;
+  fitName();
+}
+
+/** Bigger type for short names, smaller for long ones, so they fill a similar space. */
+function fitName() {
+  const box = $('name').parentElement;
+  const letters = teamName(state.team).length;
+  const longest = Math.max(...nameParts(state.team).map((part) => part.text.length));
+  const roomy = Math.sqrt((box.clientWidth * innerHeight * 0.4) / (letters * 0.5));
+  const widest = box.clientWidth / (longest * 0.43);
+  $('name').style.fontSize = `${Math.max(38, Math.min(roomy, widest, 210))}px`;
+}
+
+function renderPartners() {
+  // Like a real classification, the quickest goes first.
+  const partners = state.release.partners.toSorted((a, b) => a.seconds - b.seconds);
+  $('partners').replaceChildren(...partners.map((partner, i) => {
+    const held = state.held.has(partner.id);
+    const row = make('li');
+    const about = make('span', '', { class: 'about' });
+    about.append(make('b', partner.name), make('span', partner.job));
+    const time = make('span', `${partner.seconds.toFixed(3)}`, { class: 'time', title: 'Seconds to say' });
+    if (i === 0 && partners.length > 1) time.classList.add('fastest');
+    row.append(
+      make('span', i + 1, { class: 'position' }),
+      make('span', partner.code, { class: 'code', 'aria-hidden': 'true' }),
+      about,
+      time,
+      make('button', held ? 'Held' : 'Hold', {
+        type: 'button', 'data-hold': partner.id, 'aria-pressed': held, 'aria-label': `Hold ${partner.name}`,
+      }),
+    );
+    return row;
+  }));
+}
+
+function renderControls() {
+  const count = state.team.brands.length;
+  const allHeld = state.held.size === count;
+  $('count').textContent = count === 1 ? '1 sponsor' : `${count} sponsors`;
+  $('fewer').disabled = count === 1;
+  $('more').disabled = count === MAX_SPONSORS;
+  $('undo').disabled = state.previous.length === 0;
+  $('spin').disabled = allHeld;
+  $('spin').textContent = allHeld ? 'Let go of one first' : state.held.size ? 'Spin the rest' : 'Spin';
+}
+
+function render() {
+  const livery = LIVERIES[state.team.livery];
+  const style = document.documentElement.style;
+  style.setProperty('--main', livery.main);
+  style.setProperty('--main-ink', livery.mainInk);
+  style.setProperty('--accent', livery.accent);
+  style.setProperty('--accent-ink', livery.accentInk);
+  renderHeadline();
+  $('story').replaceChildren(...state.release.paragraphs.map((text) => make('p', text)));
+  $('stewards').textContent = state.release.stewards;
+  renderPartners();
+  renderControls();
+}
+
+function renderRivals() {
+  $('rivals').replaceChildren(...state.rivals.map((team, i) => {
+    const item = make('li');
+    item.style.setProperty('--rival', LIVERIES[team.livery].main);
+    item.append(make('button', `${teamName(team)} ${writeRelease(team).headline}`, { type: 'button', 'data-rival': i }));
+    return item;
+  }));
 }
 
 function newRivals() {
   const recent = [];
   return Array.from({ length: RIVALS }, () => {
-    const team = generateTeam({
-      region: $('region').value, count: 1 + Math.floor(Math.random() * 4), recent,
-    });
+    const team = generateTeam({ region: $('region').value, count: 1 + Math.floor(Math.random() * 4), recent });
     recent.push(...team.brands);
     return team;
   });
-}
-
-/** Makes a team the main one, remembering the one it replaces. */
-function show(team) {
-  if (state.team) state.previous.push(state.team);
-  state.team = team;
-  render({ arrive: true });
-}
-
-// --- Drawing the page ---
-
-function renderName() {
-  const pieces = nameParts(state.team).map((part) => {
-    if (part.type === 'word') {
-      const span = document.createElement('span');
-      span.textContent = part.text;
-      return span;
-    }
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = part.text;
-    button.dataset.brand = part.id;
-    button.title = 'Click to keep this sponsor';
-    button.setAttribute('aria-pressed', state.kept.has(part.id));
-    return button;
-  });
-  // Spaces between the pieces let the name wrap, and copy, like normal text.
-  $('name').replaceChildren(...pieces.flatMap((piece) => [piece, ' ']));
-  fitName();
-}
-
-/** Finds the biggest type size that fits the space, by halving the range each time. */
-function fitName() {
-  const name = $('name');
-  const box = name.parentElement;
-  let [low, high] = [24, 220];
-  while (high - low > 1) {
-    const size = (low + high) / 2;
-    name.style.fontSize = `${size}px`;
-    const fits = name.offsetHeight <= box.clientHeight && name.scrollWidth <= box.clientWidth;
-    if (fits) low = size;
-    else high = size;
-  }
-  name.style.fontSize = `${low}px`;
-}
-
-function renderRivals() {
-  $('rivals').replaceChildren(...state.rivals.map((team, i) => {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.rival = i;
-    button.style.setProperty('--team', LIVERIES[team.livery].bg);
-    button.style.setProperty('--car', LIVERIES[team.livery].body);
-    button.textContent = teamName(team);
-    item.append(button);
-    return item;
-  }));
-}
-
-function render({ arrive = false } = {}) {
-  const { bg, ink } = LIVERIES[state.team.livery];
-  document.documentElement.style.setProperty('--bg', bg);
-  document.documentElement.style.setProperty('--ink', ink);
-  document.querySelector('meta[name="theme-color"]').content = bg;
-
-  renderName();
-  drawCar($('car'), state.team);
-  $('car').setAttribute('aria-label', `A race car covered in logos for ${teamName(state.team)}`);
-  if (arrive) {
-    // Removing the class, reading a size and adding it back restarts the animation.
-    $('car').classList.remove('arrive');
-    void $('car').getBoundingClientRect();
-    $('car').classList.add('arrive');
-  }
-
-  $('sponsors').value = state.team.brands.length;
-  $('budget').textContent = BUDGETS[state.team.brands.length - 1];
-  $('back').disabled = state.previous.length === 0;
-  history.replaceState(null, '', teamToQuery(state.team));
 }
 
 let toastTimer;
@@ -139,92 +147,174 @@ function toast(message) {
   toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 2500);
 }
 
+// --- The start lights ---
+
+let startTimer = null;
+let waitingTeam = null;
+
+function setLights(on) {
+  [...$('lights').children].forEach((light, i) => light.classList.toggle('on', i < on));
+}
+
+/** If the lights are still counting up, skip to the end. Returns true if they were. */
+function finishStart() {
+  if (!waitingTeam) return false;
+  clearInterval(startTimer);
+  setLights(0);
+  document.body.classList.remove('starting');
+  const team = waitingTeam;
+  waitingTeam = null;
+  show(team);
+  return true;
+}
+
+/** Five lights on, one by one. When they go out, the new name appears. */
+function lightsOut(team) {
+  waitingTeam = team;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finishStart();
+  document.body.classList.add('starting');
+  let on = 1;
+  setLights(on);
+  startTimer = setInterval(() => {
+    on += 1;
+    if (on > LIGHTS) finishStart();
+    else setLights(on);
+  }, LIGHT_DELAY);
+}
+
 // --- Buttons ---
 
-$('generate').addEventListener('click', () => show(newTeam()));
-
-$('back').addEventListener('click', () => {
-  state.team = state.previous.pop();
-  render({ arrive: true });
+$('spin').addEventListener('click', () => {
+  if (finishStart()) return; // a second click skips the lights
+  const { brands, livery } = state.team;
+  const keep = Object.fromEntries([...brands.entries()].filter(([, id]) => state.held.has(id)));
+  lightsOut(generateTeam({ ...options(), count: brands.length, keep, avoidLivery: livery }));
 });
 
-$('name').addEventListener('click', (event) => {
-  const id = event.target.dataset.brand;
+// Holding works from both the headline and the timing board.
+document.addEventListener('click', (event) => {
+  const id = event.target.dataset?.hold;
   if (!id) return;
-  if (!state.kept.delete(id)) state.kept.add(id);
-  event.target.setAttribute('aria-pressed', state.kept.has(id));
+  const place = event.target.closest('#name') ? '#name' : '#partners';
+  finishStart();
+  if (!state.team.brands.includes(id)) return;
+  if (!state.held.delete(id)) state.held.add(id);
+  render();
+  document.querySelector(`${place} [data-hold="${id}"]`).focus({ preventScroll: true }); // render() replaced the button
 });
 
-$('sponsors').addEventListener('input', () => show(newTeam()));
+function resize(change) {
+  finishStart();
+  const target = state.team.brands.length + change;
+  if (target >= 1 && target <= MAX_SPONSORS) show(resizeTeam(state.team, change, { ...options(), held: [...state.held] }));
+}
+$('fewer').addEventListener('click', () => resize(-1));
+$('more').addEventListener('click', () => resize(1));
+
+$('undo').addEventListener('click', () => {
+  finishStart();
+  if (state.previous.length) setTeam(state.previous.pop());
+});
 
 $('region').addEventListener('change', () => {
-  state.kept.clear();
+  finishStart();
+  state.held.clear();
   state.rivals = newRivals();
   renderRivals();
-  show(newTeam());
-});
-
-$('reshuffle').addEventListener('click', () => {
-  state.rivals = newRivals();
-  renderRivals();
+  show(generateTeam({ ...options(), count: state.team.brands.length, avoidLivery: state.team.livery }));
 });
 
 $('rivals').addEventListener('click', (event) => {
-  const { rival } = event.target.dataset;
-  if (rival === undefined) return;
-  state.kept.clear();
-  const team = state.rivals[rival];
+  const index = event.target.dataset.rival;
+  if (index === undefined) return;
+  finishStart();
+  const team = state.rivals[index];
+  state.held.clear();
+  state.rivals = newRivals();
+  renderRivals();
   show(team);
   scrollTo({ top: 0 });
-  $('generate').focus({ preventScroll: true });
+  $('spin').focus({ preventScroll: true });
 });
 
-$('copy').addEventListener('click', async () => {
+async function copy(text, message) {
   try {
-    await navigator.clipboard.writeText(teamName(state.team));
-    toast('Name copied');
+    await navigator.clipboard.writeText(text);
+    toast(message);
   } catch {
-    toast('Your browser blocked copying. Select the name instead.');
+    toast('Your browser blocked copying');
   }
+}
+
+/** Opens a phone's share menu. AbortError only means someone closed it. */
+async function openShareMenu(content) {
+  try {
+    await navigator.share(content);
+  } catch (error) {
+    if (error.name !== 'AbortError') toast('Couldn’t open the share menu');
+  }
+}
+
+$('share').addEventListener('click', () => {
+  finishStart();
+  const { name, headline } = state.release;
+  if (navigator.share && isTouch()) openShareMenu({ text: `${name} ${headline}`, url: location.href });
+  else copy(location.href, 'Link copied');
 });
 
-$('share').addEventListener('click', async () => {
-  const link = { title: 'Random F1 team name', text: teamName(state.team), url: location.href };
-  try {
-    // Phones open their share menu. Most computers copy the link instead.
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      await navigator.share(link);
-    } else {
-      await navigator.clipboard.writeText(link.url);
-      toast('Link copied');
-    }
-  } catch (error) {
-    // AbortError only means someone closed the share menu.
-    if (error.name !== 'AbortError') toast('Couldn’t share. Copy the address bar instead.');
-  }
+$('copy').addEventListener('click', () => {
+  finishStart();
+  copy(releaseAsText(state.release, location.href), 'Press release copied');
 });
 
 $('save').addEventListener('click', async () => {
+  finishStart();
   try {
-    const url = URL.createObjectURL(await teamImage($('car'), state.team));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'my-f1-team.png';
-    link.click();
+    const file = await teamImage(state.team, state.release);
+    if (isTouch() && navigator.canShare?.({ files: [file] })) return openShareMenu({ files: [file] });
+    const url = URL.createObjectURL(file);
+    make('a', '', { href: url, download: file.name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   } catch {
     toast('Couldn’t make the picture. Please try again.');
   }
 });
 
-// Refit when the space changes, such as when a phone is turned sideways.
-new ResizeObserver(() => state.team && fitName()).observe($('name').parentElement);
+if ('speechSynthesis' in window) {
+  $('hear').addEventListener('click', () => {
+    finishStart();
+    speechSynthesis.cancel();
+    const line = new SpeechSynthesisUtterance(`It’s lights out, and away goes ${state.release.name}!`);
+    line.rate = 1.25;
+    speechSynthesis.speak(line);
+  });
+} else {
+  $('hear').hidden = true;
+}
+
+// --- Light and dark ---
+
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => (document.documentElement.dataset.theme ?? (systemDark.matches ? 'dark' : 'light')) === 'dark';
+const labelTheme = () => { $('theme').textContent = isDark() ? 'Light mode' : 'Dark mode'; };
+
+$('theme').addEventListener('click', () => {
+  const theme = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  try {
+    localStorage.setItem('theme', theme);
+  } catch {
+    // Private browsing can block this. The choice just won't be remembered.
+  }
+  labelTheme();
+});
+systemDark.addEventListener('change', labelTheme);
 
 // --- Start ---
 
-// Wait for the font (or a failed download) so the type is measured correctly.
-await document.fonts.load('italic 900 20px "Sofia Sans Extra Condensed"').catch(() => {});
+new ResizeObserver(() => state.team && fitName()).observe($('name').parentElement);
+document.fonts.load('italic 900 20px "Sofia Sans Extra Condensed"').catch(() => {});
+labelTheme();
 state.rivals = newRivals();
 renderRivals();
-const shared = teamFromQuery(location.search);
-show(shared ?? newTeam());
+setTeam(teamFromQuery(location.search) ?? generateTeam(options()));

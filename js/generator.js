@@ -3,7 +3,7 @@
 //
 // A team is a small object:
 //   { brands: ['greggs', 'hsbc'], style: 'f1-team', livery: 3 }
-// Everything else (the name, the car, the share link) is worked out from it.
+// Everything else (the name, the press release, the share link) is worked out from it.
 
 import { BRANDS, BRANDS_BY_ID } from './brands.js';
 
@@ -11,25 +11,22 @@ export const MAX_SPONSORS = 6;
 export const LIVERY_COUNT = 8;
 export const REGIONS = ['all', 'us', 'uk', 'au', 'dotcom'];
 
-// How real teams arrange their sponsors. Numbers are sponsor positions, "rest"
-// means every sponsor not already placed, and anything else is printed as is.
-// A higher weight means the style comes up more often.
+// Every name starts with "Scuderia", ends with "Racing" or "F1 Team", or does both.
+// Sponsors always sit together in between. A higher weight comes up more often.
 export const STYLES = {
-  'f1-team': { weight: 6, min: 1, parts: ['rest', 'F1 Team'] }, // McLaren Mastercard F1 Team
-  'formula-one': { weight: 3, min: 1, parts: ['rest', 'Formula One Team'] }, // Aston Martin Aramco Formula One Team
-  racing: { weight: 2, min: 1, parts: ['rest', 'Racing'] }, // Oracle Red Bull Racing
-  scuderia: { weight: 2, min: 1, parts: ['Scuderia', 'rest'] }, // Scuderia Ferrari HP
-  'team-in-middle': { weight: 2, min: 2, parts: [0, 'F1 Team', 'rest'] }, // Stake F1 Team Kick Sauber
-  'racing-in-middle': { weight: 2, min: 2, parts: [0, 'Racing', 'rest', 'F1 Team'] }, // Gucci Racing Alpine Formula One Team
+  'f1-team': { weight: 6, before: '', after: 'F1 Team' },
+  racing: { weight: 4, before: '', after: 'Racing' },
+  scuderia: { weight: 3, before: 'Scuderia', after: '' },
+  'scuderia-racing': { weight: 2, before: 'Scuderia', after: 'Racing' },
+  'scuderia-f1-team': { weight: 2, before: 'Scuderia', after: 'F1 Team' },
+  'racing-f1-team': { weight: 1, before: '', after: 'Racing F1 Team' },
 };
 
 const pick = (list, random) => list[Math.floor(random() * list.length)];
 
-function pickStyle(sponsorCount, random) {
+function pickStyle(random) {
   // Put each style in the hat as many times as its weight, then draw one.
-  const hat = Object.entries(STYLES)
-    .filter(([, style]) => sponsorCount >= style.min)
-    .flatMap(([id, style]) => Array(style.weight).fill(id));
+  const hat = Object.entries(STYLES).flatMap(([id, style]) => Array(style.weight).fill(id));
   return pick(hat, random);
 }
 
@@ -86,22 +83,26 @@ export function generateTeam({
   }
 
   const liveries = [...Array(LIVERY_COUNT).keys()].filter((n) => n !== avoidLivery);
-  return { brands, style: pickStyle(size, random), livery: pick(liveries, random) };
+  return { brands, style: pickStyle(random), livery: pick(liveries, random) };
 }
 
-/** Splits a team into pieces, so the page can tell sponsors from filler words. */
+/** Adds or removes one sponsor and leaves everything else alone. Held sponsors go last. */
+export function resizeTeam(team, change, { held = [], ...options } = {}) {
+  let { brands } = team;
+  if (change < 0) {
+    const loose = brands.findLastIndex((id) => !held.includes(id));
+    brands = brands.toSpliced(loose === -1 ? brands.length - 1 : loose, 1);
+  }
+  const count = brands.length + (change > 0 ? 1 : 0);
+  return { ...team, brands: generateTeam({ ...options, count, keep: { ...brands } }).brands };
+}
+
+/** Splits a team's name into pieces, so the page can tell sponsors from filler words. */
 export function nameParts(team) {
-  const placed = STYLES[team.style].parts.filter((part) => typeof part === 'number');
-  const sponsor = (position) => {
-    const { id, name } = BRANDS_BY_ID.get(team.brands[position]);
-    return { type: 'sponsor', id, position, text: name };
-  };
-  return STYLES[team.style].parts.flatMap((part) => {
-    if (part === 'rest') {
-      return [...team.brands.keys()].filter((n) => !placed.includes(n)).map(sponsor);
-    }
-    return typeof part === 'number' ? [sponsor(part)] : [{ type: 'word', text: part }];
-  });
+  const { before, after } = STYLES[team.style];
+  const word = (text) => (text ? [{ type: 'word', text }] : []);
+  const sponsors = team.brands.map((id) => ({ type: 'sponsor', id, text: BRANDS_BY_ID.get(id).name }));
+  return [...word(before), ...sponsors, ...word(after)];
 }
 
 export const teamName = (team) => nameParts(team).map((part) => part.text).join(' ');
@@ -123,7 +124,6 @@ export function teamFromQuery(query) {
     new Set(brands).size === brands.length &&
     brands.every((id) => BRANDS_BY_ID.has(id)) &&
     Object.hasOwn(STYLES, style ?? '') &&
-    brands.length >= STYLES[style].min &&
     Number.isInteger(livery) && livery >= 0 && livery < LIVERY_COUNT;
   return valid ? { brands, style, livery } : null;
 }

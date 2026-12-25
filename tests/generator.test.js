@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BRANDS, BRANDS_BY_ID } from '../js/brands.js';
 import {
-  generateTeam, MAX_SPONSORS, nameParts, REGIONS, STYLES, teamFromQuery, teamName, teamToQuery,
+  generateTeam, LIVERY_COUNT, MAX_SPONSORS, nameParts, REGIONS, resizeTeam, STYLES, teamFromQuery, teamName, teamToQuery,
 } from '../js/generator.js';
-import { LIVERIES } from '../js/car.js';
-import { LIVERY_COUNT } from '../js/generator.js';
+import { LIVERIES } from '../js/liveries.js';
+import { releaseAsText, writeRelease } from '../js/release.js';
 
 // Same "random" numbers every run, so a failure can be repeated.
 function seededRandom(seed) {
@@ -32,7 +32,6 @@ test('every region and length gives the right number of different sponsors', () 
       for (const team of manyTeams({ region, count }, 100)) {
         assert.equal(team.brands.length, count);
         assert.equal(new Set(team.brands).size, count);
-        assert.ok(count >= STYLES[team.style].min);
       }
     }
   }
@@ -75,9 +74,42 @@ test('kept sponsors survive a shorter name', () => {
 test('names follow the pattern of their style', () => {
   const name = (style) => teamName({ brands: ['greggs', 'hsbc', 'nandos'], style, livery: 0 });
   assert.equal(name('f1-team'), 'Greggs HSBC Nando’s F1 Team');
+  assert.equal(name('racing'), 'Greggs HSBC Nando’s Racing');
   assert.equal(name('scuderia'), 'Scuderia Greggs HSBC Nando’s');
-  assert.equal(name('team-in-middle'), 'Greggs F1 Team HSBC Nando’s');
-  assert.equal(name('racing-in-middle'), 'Greggs Racing HSBC Nando’s F1 Team');
+  assert.equal(name('scuderia-racing'), 'Scuderia Greggs HSBC Nando’s Racing');
+  assert.equal(name('scuderia-f1-team'), 'Scuderia Greggs HSBC Nando’s F1 Team');
+  assert.equal(name('racing-f1-team'), 'Greggs HSBC Nando’s Racing F1 Team');
+});
+
+test('team words only go at the start or end, never between sponsors', () => {
+  const seen = new Set();
+  for (const team of manyTeams({ count: 4 })) {
+    seen.add(team.style);
+    const kinds = nameParts(team).map((part) => part.type).join(' ');
+    assert.match(kinds, /^(word )?sponsor sponsor sponsor sponsor( word)?$/);
+    assert.match(teamName(team), /^Scuderia | Racing$| F1 Team$/);
+  }
+  assert.equal(seen.size, Object.keys(STYLES).length);
+});
+
+test('adding a sponsor keeps the others, and removing one spares held sponsors', () => {
+  const team = { brands: ['greggs', 'hsbc', 'nandos'], style: 'racing', livery: 2 };
+  const bigger = resizeTeam(team, 1);
+  assert.deepEqual(bigger.brands.slice(0, 3), team.brands);
+  assert.equal(new Set(bigger.brands).size, 4);
+  assert.equal(bigger.livery, 2);
+  assert.deepEqual(resizeTeam(team, -1, { held: ['nandos'] }).brands, ['greggs', 'nandos']);
+  assert.deepEqual(resizeTeam(team, -1, { held: team.brands }).brands, ['greggs', 'hsbc']);
+});
+
+test('the same team always gets the same press release', () => {
+  for (const region of REGIONS) {
+    for (const team of manyTeams({ region, count: 6 }, 50)) {
+      const release = writeRelease(team);
+      assert.deepEqual(writeRelease({ ...team }), release);
+      assert.doesNotMatch(releaseAsText(release, 'https://example.com'), /undefined|null|NaN/);
+    }
+  }
 });
 
 test('every sponsor appears exactly once in the name', () => {
@@ -95,10 +127,10 @@ test('broken share links are ignored', () => {
   for (const query of [
     '', '?team=', '?team=not-a-brand&style=racing&livery=1', '?team=greggs&style=nope&livery=1',
     '?team=greggs&style=constructor&livery=1', '?team=greggs&style=racing', '?team=greggs&style=racing&livery=99',
-    '?team=greggs.greggs&style=racing&livery=1', '?team=greggs&style=team-in-middle&livery=1',
+    '?team=greggs.greggs&style=racing&livery=1', '?team=greggs&style=racing&livery=1.5',
   ]) assert.equal(teamFromQuery(query), null, query);
 });
 
-test('there is a set of car colors for every livery number', () => {
+test('there is a set of colors for every livery number', () => {
   assert.equal(LIVERIES.length, LIVERY_COUNT);
 });

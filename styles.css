@@ -13,14 +13,38 @@
   font-display: swap;
 }
 
-/* --bg and --ink are the team colors. js/app.js changes them with each new name. */
+/*
+  Colors. light-dark(a, b) uses the first color in light mode and the second in dark mode.
+  js/app.js sets --main and --accent to match each new team.
+*/
 :root {
-  --bg: #e6331f;
-  --ink: #ffffff;
-  --asphalt: #1b1c20;
-  --chalk: #f5f3ee;
+  color-scheme: light dark;
+  --main: #d8200f;
+  --main-ink: #ffffff;
+  --accent: #ffe14d;
+  --accent-ink: #1a1a1a;
+
+  --paper: light-dark(#ffffff, #16171b);
+  --ink: light-dark(#16171b, #f3f3f0);
+  --quiet: light-dark(#5a5c64, #b0b2ba);
+  --line: light-dark(#d5d6da, #3a3c44);
+
+  /* In dark mode the headline sits on black and the team color moves to the details. */
+  --hero: light-dark(var(--main), #0b0c0e);
+  --hero-ink: light-dark(var(--main-ink), #ffffff);
+  --held: light-dark(var(--accent), var(--main));
+  --held-ink: light-dark(var(--accent-ink), var(--main-ink));
+
   --display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
   --gutter: max(5vw, 18px);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
@@ -30,16 +54,28 @@
 
 body {
   margin: 0;
-  background: var(--asphalt);
-  color: var(--chalk);
-  font: 17px/1.5 "Sofia Sans", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font: 18px/1.55 "Sofia Sans", system-ui, sans-serif;
   overflow-x: clip;
 }
 
 h1,
 h2,
-p {
+p,
+ol,
+ul {
   margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h2 {
+  font: italic 900 38px/1 var(--display);
 }
 
 a {
@@ -48,270 +84,386 @@ a {
 
 button,
 select {
-  min-height: 48px;
-  padding: 10px 20px;
+  min-height: 46px;
+  padding: 8px 16px;
   border: 2px solid currentColor;
-  border-radius: 6px;
+  border-radius: 0;
   background: transparent;
   color: inherit;
-  font: 700 17px/1.2 "Sofia Sans", system-ui, sans-serif;
+  font: 700 16px/1.2 "Sofia Sans", system-ui, sans-serif;
   cursor: pointer;
 }
 
+select option {
+  background: var(--paper);
+  color: var(--ink);
+}
+
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: default;
 }
 
 :focus-visible {
   outline: 3px solid currentColor;
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
-/* The name and the car */
-
-.stage {
-  display: flex;
-  flex-direction: column;
-  height: clamp(480px, 80svh, 860px);
-  background: var(--bg);
-  color: var(--ink);
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  transition: background-color 0.25s;
+  clip-path: inset(50%);
 }
 
-.stage header {
+/* The headline */
+
+.hero {
+  background: var(--hero);
+  color: var(--hero-ink);
+}
+
+/* Kerb */
+.hero::after {
+  content: "";
+  display: block;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, #d8202c 0 56px, #fff 56px 112px);
+}
+
+.hero header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 16px;
+  padding: 0 var(--gutter);
+  font-size: 16px;
+}
+
+.hero header p {
+  padding-top: 14px;
+}
+
+#theme {
+  justify-self: end;
+  margin-top: 4px;
+  padding-inline: 0;
+  border: 0;
+}
+
+/* The start lights hang from the top of the page, like the real gantry. */
+#lights {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 24px;
-  padding: 18px var(--gutter) 10px;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #16171b;
+  box-shadow: 0 0 0 2px #ffffff40;
 }
 
-.stage h1 {
-  font-size: 17px;
-  line-height: 1.5;
+#lights i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #3b1512;
+  box-shadow: inset 0 0 0 2px #5c2620;
 }
 
-.name-box {
-  flex: 1;
-  min-height: 0;
-  margin: 0 var(--gutter);
+#lights i.on {
+  background: #ff2a1a;
+  box-shadow: inset 0 0 0 2px #ff8a7d, 0 0 14px #ff2a1a;
+}
+
+h1 {
+  padding: clamp(24px, 4vh, 44px) var(--gutter) clamp(28px, 5vh, 52px);
+  font-weight: inherit;
+}
+
+#name,
+#headline {
+  display: block;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
 }
 
 #name {
-  font: italic 900 24px/0.9 var(--display);
+  font-size: 90px;
+  line-height: 0.92;
   letter-spacing: -0.01em;
-  text-wrap: balance;
 }
 
-/* Keeps "F1 Team" on one line */
-#name span {
+#headline {
+  margin-top: 0.4em;
+  font-size: clamp(30px, 4vw, 54px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+#name .word {
   white-space: nowrap;
 }
 
 #name button {
-  display: inline;
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
-  text-decoration: underline transparent 0.06em;
-  text-underline-offset: 0.08em;
-}
-
-@media (hover: hover) {
-  #name button:hover {
-    text-decoration-color: currentColor;
-  }
+  text-decoration: underline 0.035em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.09em;
 }
 
 #name button[aria-pressed="true"] {
-  padding: 0 0.12em 0 0.06em;
-  background: var(--ink);
-  color: var(--bg);
+  padding: 0 0.12em 0 0.07em;
+  background: var(--held);
+  color: var(--held-ink);
+  text-decoration: none;
 }
 
-.track {
-  position: relative;
-  padding: 0 var(--gutter);
-}
-
-/* The kerb and the asphalt the car sits on */
-.track::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 15%;
-  border-top: 12px solid;
-  border-image: repeating-linear-gradient(90deg, #d8202c 0 48px, #fff 48px 96px) 12;
-  background: var(--asphalt);
-}
-
-#car {
-  position: relative;
-  display: block;
-  width: min(100%, 1160px, 130svh);
-  margin: 0 auto;
-  overflow: visible;
-}
-
-#car text {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  text-anchor: middle;
-  dominant-baseline: central;
+/* While the lights count up, the sponsors on their way out fade back. */
+.starting #name button[aria-pressed="false"],
+.starting #headline {
+  opacity: 0.3;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #car.arrive {
-    animation: arrive 0.55s cubic-bezier(0.15, 0.85, 0.3, 1);
-  }
-
-  #car.arrive .spokes {
-    animation: spin 0.55s ease-out;
+  #name button,
+  #headline {
+    transition: opacity 0.2s;
   }
 }
 
-@keyframes arrive {
-  from {
-    transform: translateX(110vw);
-  }
+/* Settings */
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--line);
 }
 
-@keyframes spin {
-  from {
-    transform: rotate(900deg);
-  }
+.settings p {
+  margin-right: auto;
 }
 
-/* Controls */
+.stepper {
+  display: flex;
+  align-items: center;
+  border: 2px solid currentColor;
+  font-weight: 700;
+  font-size: 16px;
+}
 
-.controls {
+.stepper button {
+  width: 44px;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  font-size: 22px;
+}
+
+.stepper span {
+  width: 92px;
+  text-align: center;
+}
+
+/* The release */
+
+.release {
   display: grid;
-  gap: 32px;
-  padding: 24px var(--gutter) 56px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 44px clamp(36px, 6vw, 96px);
+  padding: 44px var(--gutter) 56px;
+}
+
+article {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+#story {
+  display: grid;
+  gap: 14px;
+  max-width: 60ch;
+}
+
+#story p:first-child {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.stewards {
+  padding: 12px 16px;
+  background: #ffd21f;
+  color: #16171b;
+}
+
+.stewards b {
+  display: block;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
-#generate {
-  padding-inline: 32px;
-  border-color: var(--chalk);
-  background: var(--chalk);
-  color: var(--asphalt);
-  font-size: 20px;
+/* The timing board is dark in both modes, like the ones on the pit wall. */
+.board {
+  align-self: start;
+  padding: 22px;
+  background: #0b0c0e;
+  color: #ffffff;
+  border-top: 8px solid var(--main);
 }
 
-.settings {
+.board > p {
+  margin-top: 14px;
+  color: #b0b2ba;
+  font-size: 15px;
+}
+
+#partners {
+  margin-top: 16px;
+}
+
+#partners li {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 28px 64px;
-  max-width: 860px;
+  grid-template-columns: 26px 62px minmax(0, 1fr) auto 76px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid #3a3c44;
+  line-height: 1.25;
 }
 
-label {
+.position,
+.code {
+  font: italic 900 30px/1 var(--display);
+}
+
+.code {
+  padding-left: 10px;
+  border-left: 6px solid var(--main);
+}
+
+.about b {
   display: block;
-  margin-bottom: 8px;
+}
+
+.about span {
+  color: #c4c6cd;
+  font-size: 15px;
+}
+
+.time {
+  padding: 2px 7px;
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
-input[type="range"] {
-  width: 100%;
-  height: 32px;
-  margin: 0;
-  accent-color: var(--chalk);
-  cursor: pointer;
+.fastest {
+  background: #a020d8;
 }
 
-select {
-  width: 100%;
-  background: var(--asphalt);
+#partners button {
+  padding: 0;
 }
 
-/* Rival teams, staggered like a starting grid */
-
-.grid {
-  padding: 56px var(--gutter) 88px;
-  background: var(--chalk);
-  color: var(--asphalt);
+#partners button[aria-pressed="true"] {
+  border-color: var(--main);
+  background: var(--main);
+  color: var(--main-ink);
 }
 
-.grid-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
+/* Other teams */
 
-h2 {
-  font: italic 900 52px/1 var(--display);
+.rivals {
+  padding: 44px var(--gutter) 56px;
+  border-top: 1px solid var(--line);
 }
 
 #rivals {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px 40px;
-  margin: 36px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-#rivals li:nth-child(even) {
-  transform: translateY(36px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 22px;
+  margin-top: 22px;
 }
 
 #rivals button {
   width: 100%;
   height: 100%;
-  min-height: 84px;
-  padding: 14px 18px;
-  border: 4px solid var(--asphalt);
-  border-bottom: 0;
-  border-radius: 0;
-  background: linear-gradient(90deg, var(--team) 70%, var(--car) 70%) top / 100% 14px no-repeat;
-  padding-top: 28px;
-  font: italic 800 28px/1 var(--display);
+  padding: 14px 0 6px;
+  border: 0;
+  border-top: 8px solid var(--rival);
+  display: flex;
+  font: italic 800 28px/1.05 var(--display);
   text-align: left;
 }
 
 @media (hover: hover) {
   #rivals button:hover {
-    background-color: #fff;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
   }
 }
 
 footer {
   display: grid;
-  gap: 16px;
-  padding: 40px var(--gutter) 56px;
+  gap: 14px;
+  padding: 36px var(--gutter);
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
   font-size: 15px;
 }
 
 footer p {
-  max-width: 75ch;
+  max-width: 80ch;
+}
+
+/* The buttons you always need stay at the bottom of the screen. */
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom));
+  background: #16171b;
+  color: #ffffff;
+  border-top: 1px solid #3a3c44;
+}
+
+.bar button {
+  min-height: 56px;
+}
+
+#spin {
+  min-width: 280px;
+  border-color: var(--main);
+  background: var(--main);
+  color: var(--main-ink);
+  font: italic 900 32px/1 var(--display);
 }
 
 #toast {
   position: fixed;
-  inset: auto 0 24px;
+  inset: auto 0 100px;
+  z-index: 2;
   width: fit-content;
   max-width: calc(100% - 36px);
   margin: auto;
   padding: 12px 20px;
-  border-radius: 6px;
-  background: var(--chalk);
-  color: var(--asphalt);
-  box-shadow: 0 0 0 2px var(--asphalt);
+  background: var(--ink);
+  color: var(--paper);
   font-weight: 700;
   visibility: hidden;
 }
@@ -320,35 +472,68 @@ footer p {
   visibility: visible;
 }
 
-@media (max-width: 640px) {
-  .stage {
-    height: 66svh;
-    min-height: 440px;
+@media (max-width: 860px) {
+  .release {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .hero header {
+    grid-template-columns: 1fr auto;
   }
 
-  /* On a phone the car runs edge to edge, so its sponsors are as big as they can be. */
-  .track {
-    padding: 0;
+  #lights {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
   }
 
-  #car {
+  .hero header p {
+    padding-top: 0;
+  }
+
+  .hero header p,
+  #theme {
+    align-self: center;
+    margin: 0;
+  }
+
+  .settings p {
     width: 100%;
   }
 
-  #generate {
-    width: 100%;
+  .stepper,
+  #region {
+    flex: 1;
   }
 
-  .actions button:not(#generate) {
+  .stepper {
+    justify-content: space-between;
+  }
+
+  .actions button {
     flex: 1 1 40%;
   }
 
-  #rivals {
-    gap: 14px 12px;
+  .board {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
   }
 
-  #rivals button {
-    padding: 26px 10px 10px;
-    font-size: 23px;
+  #partners li {
+    grid-template-columns: 18px minmax(0, 1fr) auto 68px;
+    gap: 10px;
+  }
+
+  .code {
+    display: none;
+  }
+
+  #spin {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 28px;
   }
 }

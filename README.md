@@ -20,7 +20,8 @@ Then open <http://localhost:8000>. Opening `index.html` directly won't work, bec
 | `styles.css` | How it looks |
 | `js/brands.js` | Every sponsor. Add or remove brands here |
 | `js/generator.js` | The rules for building a name |
-| `js/car.js` | The car, its colors and where sponsors go on it |
+| `js/release.js` | The press release. All the jokes are here |
+| `js/liveries.js` | The team colors |
 | `js/image.js` | The picture people can save |
 | `js/app.js` | Connects the buttons to everything above |
 | `tests/` | Checks that the rules still work |

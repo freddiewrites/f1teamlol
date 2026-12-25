@@ -4,75 +4,89 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Random F1 team name generator</title>
-  <meta name="description" content="Too many sponsors, one racing team. Generate a ridiculous F1 team name and see it on the car.">
-  <meta name="theme-color" content="#e6331f">
+  <meta name="description" content="Too many sponsors, one racing team. Spin up a ridiculous F1 team name, hold the sponsors you like, and send out the press release.">
+  <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Random F1 team name generator">
-  <meta property="og:description" content="Too many sponsors, one racing team.">
+  <meta property="og:description" content="Too many sponsors, one racing team. Spin up a name and send out the press release.">
   <link rel="icon" href="favicon.png">
   <link rel="preload" href="fonts/sofia-sans-extra-condensed-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Use the saved light or dark choice before anything is drawn, so the page doesn't flash.
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme) document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <main>
-    <section class="stage">
+    <section class="hero">
       <header>
-        <h1>Random F1 team name generator</h1>
-        <p>Tap a sponsor to keep it for the next one.</p>
+        <p><b>Random F1 team name generator</b></p>
+        <div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <button id="theme" type="button">Dark mode</button>
       </header>
-      <div class="name-box">
-        <p id="name" aria-live="polite"></p>
-      </div>
-      <div class="track">
-        <svg id="car" viewBox="0 0 1160 342" role="img" aria-label="A race car"></svg>
-      </div>
+      <h1><span id="name"></span><span id="headline"></span></h1>
+      <p id="announcer" class="hidden" role="status"></p>
     </section>
 
-    <section class="controls" aria-label="Controls">
-      <div class="actions">
-        <button id="generate" type="button">New team name</button>
-        <button id="back" type="button" disabled>Previous</button>
-        <button id="copy" type="button">Copy name</button>
-        <button id="share" type="button">Share link</button>
-        <button id="save" type="button">Save picture</button>
+    <section class="settings" aria-label="Settings">
+      <p>Tap a sponsor to hold it, then spin the rest.</p>
+      <div class="stepper">
+        <button id="fewer" type="button" aria-label="One fewer sponsor">−</button>
+        <span id="count">3 sponsors</span>
+        <button id="more" type="button" aria-label="One more sponsor">+</button>
       </div>
-      <div class="settings">
-        <div>
-          <label for="sponsors">How many sponsors?</label>
-          <input id="sponsors" type="range" min="1" max="6" value="3" aria-describedby="budget">
-          <p id="budget"></p>
-        </div>
-        <div>
-          <label for="region">Where’s the money from?</label>
-          <select id="region">
-            <option value="all">Anywhere</option>
-            <option value="us">United States</option>
-            <option value="uk">United Kingdom</option>
-            <option value="au">Australia</option>
-            <option value="dotcom">The early internet</option>
-          </select>
-        </div>
-      </div>
+      <select id="region" aria-label="Where the sponsors come from">
+        <option value="all">From anywhere</option>
+        <option value="us">From the US</option>
+        <option value="uk">From the UK</option>
+        <option value="au">From Australia</option>
+        <option value="dotcom">From the early internet</option>
+      </select>
     </section>
 
-    <section class="grid">
-      <div class="grid-heading">
-        <h2>The rest of the grid</h2>
-        <button id="reshuffle" type="button">Reshuffle</button>
-      </div>
-      <p>Your rivals this season. Pick one to defect.</p>
-      <ol id="rivals"></ol>
+    <div class="release">
+      <article>
+        <h2>For immediate release</h2>
+        <div id="story"></div>
+        <p class="stewards"><b>Stewards’ note</b> <span id="stewards"></span></p>
+        <div class="actions">
+          <button id="copy" type="button">Copy press release</button>
+          <button id="save" type="button">Save picture</button>
+          <button id="hear" type="button">Hear the commentary</button>
+        </div>
+      </article>
+
+      <section class="board">
+        <h2>Partner classification</h2>
+        <ol id="partners"></ol>
+        <p>Times are seconds to say the name. Purple is fastest.</p>
+      </section>
+    </div>
+
+    <section class="rivals">
+      <h2>Also in the paddock today</h2>
+      <ul id="rivals"></ul>
     </section>
   </main>
 
   <footer>
-    <p>A silly thing by <a href="https://freddiewrit.es/">Freddie Harrison</a>, with a lot of help from AI. I don’t own any of these brand names, nobody here endorses this, and I hope Liberty Media doesn’t sue me. If you’re a brand and you’d rather not be on the car, <a href="https://freddiewrit.es/">get in touch</a> and I’ll take you off.</p>
+    <p>A silly thing by <a href="https://freddiewrit.es/">Freddie Harrison</a>, with a lot of help from AI. It’s all made up: I don’t own any of these brand names, nobody here endorses this, and I hope Liberty Media doesn’t sue me. If you’re a brand and you’d rather not be in here, <a href="https://freddiewrit.es/">get in touch</a> and I’ll take you out.</p>
     <p>This website is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.</p>
   </footer>
 
-  <div id="toast" role="status"></div>
+  <div class="bar">
+    <button id="spin" type="button">Spin</button>
+    <button id="undo" type="button" disabled>Undo</button>
+    <button id="share" type="button">Share</button>
+  </div>
 
+  <div id="toast" role="status"></div>
   <noscript>This one needs JavaScript to come up with names.</noscript>
+
   <!-- Visitor counts. The fixed path stops every shared team counting as its own page. -->
   <script data-goatcounter="https://f1teamlol.goatcounter.com/count"
     data-goatcounter-settings='{"path": "/"}' async src="https://gc.zgo.at/count.js"></script>
