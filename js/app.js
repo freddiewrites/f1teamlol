@@ -11,6 +11,7 @@ import { keystrokes } from './typing.js';
 const $ = (id) => document.getElementById(id);
 const REMEMBERED_BRANDS = 24;
 const INBOX_LIMIT = 40;
+const NAMES_BEFORE_TIP = 3;
 
 // Everything the page needs to remember. Change this, then call render().
 const state = {
@@ -63,6 +64,48 @@ function junkMail(howMany, minutesApart = 0) {
   });
 }
 
+// --- The back button ---
+
+/** Each email gets its own step in the browser's history, so going back returns to the last name. */
+function addToHistory(team, note) {
+  const query = queryFor(team, note);
+  if (query !== location.search) history.pushState(null, '', query);
+}
+
+// Runs when somebody goes back or forward. The address has already changed, so open the email it's for.
+addEventListener('popstate', () => {
+  stopTyping();
+  document.querySelector('dialog[open]')?.close();
+  showInbox(false);
+  const email = state.inbox.find(({ team, note }) => queryFor(team, note) === location.search);
+  const team = teamFromQuery(location.search);
+  if (email) openEmail(email);
+  else if (team) receive(team, noteFromQuery(location.search)); // the page was reloaded since
+  backToTop();
+});
+history.scrollRestoration = 'manual';
+
+// --- The tip about keeping a sponsor ---
+
+let newNames = 0;
+
+// Private browsing can block saving. Then the tip might come back on another visit, which is fine.
+function hasKeptBefore() {
+  try { return Boolean(localStorage.getItem('has-kept')); } catch { return false; }
+}
+function rememberKeeping() {
+  try { localStorage.setItem('has-kept', 'yes'); } catch { /* nothing to do */ }
+}
+
+/** Shows once per visit, after a few names, to people who have never kept a sponsor. */
+function showKeepTip() {
+  if (document.querySelector('dialog[open]')) return; // the settings would cover it
+  newNames += 1;
+  if (newNames === NAMES_BEFORE_TIP && !hasKeptBefore()) {
+    toast('See a sponsor you like? Tap its name to keep it.', 6);
+  }
+}
+
 // --- Drawing the page ---
 
 /** Makes an element with some text and attributes in one go. */
@@ -96,7 +139,7 @@ function renderMessage({ release, time, note }) {
   $('story').replaceChildren(...[release.greeting, ...release.paragraphs].map((text) => make('p', text)));
 }
 
-const clock = (time) => time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const clock = (time) => time.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 function renderInbox() {
   const unread = state.inbox.filter((email) => !email.read).length;
@@ -136,11 +179,11 @@ function render() {
 }
 
 let toastTimer;
-function toast(message) {
+function toast(message, seconds = 3) {
   $('toast').textContent = message;
   $('toast').classList.add('visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 3000);
+  toastTimer = setTimeout(() => $('toast').classList.remove('visible'), seconds * 1000);
 }
 
 /** The page scrolls on small screens. On big ones, the email scrolls inside its window. */
@@ -154,15 +197,22 @@ function backToTop() {
 let typingFrame = null;
 let waitingTeam = null;
 
-/** If the subject is still being typed, skip to the end. Returns true if it was. */
-function finishTyping() {
-  if (!waitingTeam) return false;
-  cancelAnimationFrame(typingFrame);
+/** Stops the typing and returns the team that was on its way, or null if nothing was. */
+function stopTyping() {
   const team = waitingTeam;
   waitingTeam = null;
+  cancelAnimationFrame(typingFrame);
   document.body.classList.remove('typing');
   $('subject').style.minHeight = '';
+  return team;
+}
+
+/** If the subject is still being typed, skip to the end. Returns true if it was. */
+function finishTyping() {
+  const team = stopTyping();
+  if (!team) return false;
   receive(team);
+  showKeepTip();
   return true;
 }
 
@@ -178,6 +228,7 @@ const wordsOf = (team, ids) => [
 function typeInto(team) {
   const old = state.open.team;
   waitingTeam = team;
+  addToHistory(team);
   renderControls();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finishTyping();
 
@@ -220,6 +271,7 @@ $('subject').addEventListener('click', (event) => {
   const id = event.target.dataset?.keep;
   if (!id) return;
   if (!state.held.delete(id)) state.held.add(id);
+  rememberKeeping();
   event.target.setAttribute('aria-pressed', state.held.has(id));
   renderControls();
 });
@@ -255,6 +307,7 @@ $('emails').addEventListener('click', (event) => {
   const email = state.inbox[button.dataset.email];
   finishTyping();
   state.held.clear();
+  addToHistory(email.team, email.note);
   openEmail(email);
   showInbox(false);
   backToTop();
