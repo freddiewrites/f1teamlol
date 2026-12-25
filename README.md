@@ -36,7 +36,13 @@ npm test
 
 This needs [Node.js](https://nodejs.org) 22 or later.
 
-Share links are made from brand names, so removing a brand means old links that include it open a random team instead.
+## How share links work
+
+A link reads like the team's name, such as `?scuderia-greggs-hsbc-racing`. It can end with `&region=uk` for the chosen locale and `&note=4` for the note a friend sent with it.
+
+- Removing a brand means links that include it open a random team instead.
+- Notes are stored by their position in the list in `js/release.js`, so add new ones at the end.
+- The first links looked like `?team=greggs.hsbc&style=racing`. They still work.
 
 ## Credits
 
