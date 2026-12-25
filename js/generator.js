@@ -5,7 +5,7 @@
 //   { brands: ['greggs', 'hsbc'], style: 'f1-team', region: 'uk' }
 // Everything else (the name, the email, the share link) is worked out from it.
 
-import { BRANDS, BRANDS_BY_ID } from './brands.js';
+import { BRANDS, BRANDS_BY_ID, slugify } from './brands.js';
 
 export const MAX_SPONSORS = 6;
 export const REGIONS = ['all', 'us', 'uk', 'au', 'valley', 'yc', 'dotcom'];
@@ -109,23 +109,56 @@ export function nameParts(team) {
 
 export const teamName = (team) => nameParts(team).map((part) => part.text).join(' ');
 
-/** Turns a team into the end of a web address, so a link brings back the same team. */
+/**
+ * Turns a team into the end of a web address, so a link brings back the same team.
+ * It reads like the name: "?scuderia-greggs-hsbc-racing", then "&region=uk" if you chose one.
+ */
 export function teamToQuery(team) {
-  const region = team.region === 'all' ? '' : `&region=${team.region}`;
-  return `?team=${team.brands.join('.')}&style=${team.style}${region}`;
+  const { before, after } = STYLES[team.style];
+  const name = [slugify(before), ...team.brands, slugify(after)].filter(Boolean).join('-');
+  return `?${name}${team.region === 'all' ? '' : `&region=${team.region}`}`;
+}
+
+/** Finds the brands in "burger-king-hsbc". Returns null if any part of it isn't a brand. */
+function brandsFromSlug(slug) {
+  const brands = [];
+  let rest = slug;
+  while (rest) {
+    // No brand's id is the start of another's (there's a test for that), so only one can match.
+    const brand = BRANDS.find(({ id }) => rest === id || rest.startsWith(`${id}-`));
+    if (!brand) return null;
+    brands.push(brand.id);
+    rest = rest.slice(brand.id.length + 1);
+  }
+  return brands;
+}
+
+/** Finds the team in "scuderia-greggs-hsbc-racing" by trying each style until one fits. */
+function teamFromSlug(slug) {
+  for (const [style, { before, after }] of Object.entries(STYLES)) {
+    const start = before && `${slugify(before)}-`;
+    const end = after && `-${slugify(after)}`;
+    if (slug.length <= start.length + end.length || !slug.startsWith(start) || !slug.endsWith(end)) continue;
+    const brands = brandsFromSlug(slug.slice(start.length, slug.length - end.length));
+    if (brands) return { brands, style };
+  }
+  return null;
 }
 
 /** The reverse of teamToQuery. Returns null if the link is broken or a brand has been removed. */
 export function teamFromQuery(query) {
   const params = new URLSearchParams(query);
-  const brands = (params.get('team') ?? '').split('.');
-  const style = params.get('style');
+  // The first links looked like "?team=greggs.hsbc&style=racing". They still work.
+  const team = params.has('team')
+    ? { brands: params.get('team').split('.'), style: params.get('style') ?? '' }
+    : teamFromSlug([...params.keys()][0]?.toLowerCase() ?? '');
   const region = REGIONS.find((name) => name === params.get('region')) ?? 'all';
 
   const valid =
-    brands.length <= MAX_SPONSORS &&
-    new Set(brands).size === brands.length &&
-    brands.every((id) => BRANDS_BY_ID.has(id)) &&
-    Object.hasOwn(STYLES, style ?? '');
-  return valid ? { brands, style, region } : null;
+    team &&
+    team.brands.length <= MAX_SPONSORS &&
+    new Set(team.brands).size === team.brands.length &&
+    team.brands.every((id) => BRANDS_BY_ID.has(id)) &&
+    Object.hasOwn(STYLES, team.style);
+  return valid ? { ...team, region } : null;
 }

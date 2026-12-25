@@ -23,7 +23,7 @@ Then open <http://localhost:8000>. Opening `index.html` directly won't work, bec
 | `js/release.js` | The press release email. All the jokes are here |
 | `js/typing.js` | How the subject line gets retyped |
 | `js/image.js` | The picture that goes with a forwarded email |
-| `social.png` | The picture chat apps show with a link |
+| `link-card.png` | The picture chat apps show with a link |
 | `CNAME` | Tells GitHub Pages the site's web address |
 | `js/app.js` | Connects the buttons to everything above |
 | `tests/` | Checks that the rules still work |
@@ -36,7 +36,7 @@ npm test
 
 This needs [Node.js](https://nodejs.org) 22 or later.
 
-Share links store brand names, so removing a brand means old links that include it open a random team instead.
+Share links are made from brand names, so removing a brand means old links that include it open a random team instead.
 
 ## Credits
 
