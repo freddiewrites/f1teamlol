@@ -47,6 +47,10 @@ ul {
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 b {
   font-weight: 600;
 }
@@ -385,6 +389,10 @@ article {
 }
 
 .attachments button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
   padding: 9px 16px;
   border-color: var(--line);
   border-radius: 10px;
@@ -392,9 +400,13 @@ article {
   text-align: left;
 }
 
-.attachments b,
-.attachments span {
-  display: block;
+.attachments svg {
+  grid-row: span 2;
+  width: 26px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .attachments span {
