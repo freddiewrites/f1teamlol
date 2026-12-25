@@ -1,11 +1,11 @@
-// Writes the press release. The jokes live here, so this is the file to edit
+// Writes the press release email. The jokes live here, so this is the file to edit
 // if you want to change what the team says.
 //
 // The same team always gets the same release. That way a shared link shows
 // your friend exactly what you saw.
 
 import { BRANDS_BY_ID } from './brands.js';
-import { teamName } from './generator.js';
+import { nameParts, teamName } from './generator.js';
 
 const HEADLINES = [
   'unveils simple new name',
@@ -41,16 +41,24 @@ const DRIVER = [
   'The driver is learning the name in the simulator and hopes to finish it by qualifying.',
 ];
 
-// Indexed by how many sponsors there are.
-const STEWARDS = [
-  null,
-  'The stewards reviewed the name and took no further action.',
-  'The stewards noted the name and took no further action.',
-  'The stewards have noted the length of this name.',
-  'This name is under investigation for exceeding track limits.',
-  'This name has been given a five-second penalty.',
-  'This name has been shown the black flag.',
+const GREETINGS = ['Dear all,', 'Dear media colleagues,', 'Hi all,', 'Dear sponsor (delete as appropriate),'];
+
+const RECIPIENTS = [
+  'Accredited media, sponsors, sponsors’ sponsors',
+  'Everyone we’ve ever met',
+  'All media, two drivers, one accountant',
+  'Undisclosed sponsors',
 ];
+
+// The warning at the top of the email, by number of sponsors. Short names don't get one.
+const WARNINGS = {
+  4: 'The stewards have noted the length of this name.',
+  5: 'This name is under investigation for exceeding track limits.',
+  6: 'This name has been given a five-second penalty.',
+};
+
+// Background colors for the round initials. White text is readable on all of them.
+const COLORS = ['#c4121f', '#1c4f9c', '#0b6b47', '#6b3fa0', '#a34700', '#0f6674', '#a3195b', '#4a5568'];
 
 const JOBS = {
   food: 'Catering',
@@ -71,10 +79,14 @@ const LETTERS_PER_SECOND = 14; // a brisk commentator
 const METERS_PER_SECOND = 89.4; // 200 mph
 
 /** Roughly how long some text takes to say, in seconds. */
-export const secondsToSay = (text) => text.length / LETTERS_PER_SECOND;
+const secondsToSay = (text) => text.length / LETTERS_PER_SECOND;
 
-/** The three-letter code a timing screen would use: "Taco Bell" becomes "TAC". */
-export const shortCode = (name) => name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase();
+/** "Scuderia Greggs HSBC Racing" becomes "SGH". A single letter looks odd, so "Greggs Racing" becomes "GRE". */
+function initials(team) {
+  const words = nameParts(team).filter((part, i) => part.type === 'sponsor' || i === 0).map((part) => part.text);
+  const letters = words.map((word) => word.replace(/^The /, '').match(/[\p{L}\p{N}]/u)[0]).join('');
+  return (letters.length > 1 ? letters : words[0].slice(0, 3)).toUpperCase();
+}
 
 /** Turns text into a number that is always the same for the same text. */
 function numberFrom(text) {
@@ -90,38 +102,38 @@ export function writeRelease(team) {
   const seconds = secondsToSay(name);
   const meters = Math.round((seconds * METERS_PER_SECOND) / 10) * 10;
 
-  const partners = team.brands.map((id) => {
-    const brand = BRANDS_BY_ID.get(id);
-    return {
-      id,
-      name: brand.name,
-      code: shortCode(brand.name),
-      job: `Official ${JOBS[brand.category]} Partner`,
-      seconds: secondsToSay(brand.name),
-    };
-  });
+  const code = initials(team);
 
   return {
     name,
     headline: choose(HEADLINES, 'headline'),
+    sender: `${code} Racing Communications`,
+    badge: code.slice(0, 2),
+    color: choose(COLORS, 'color'),
+    recipients: choose(RECIPIENTS, 'recipients'),
+    warning: WARNINGS[team.brands.length] ?? '',
+    greeting: choose(GREETINGS, 'greeting'),
     paragraphs: [
       `The racing team you knew by a shorter name will compete as ${name} ${choose(INTROS, 'intro')}.`,
       choose(PRINCIPAL, 'principal'),
       choose(DRIVER, 'driver'),
       `The name takes a commentator about ${seconds.toFixed(1)} seconds to say. In that time, a car at 200 mph covers about ${meters} meters.`,
     ],
-    stewards: STEWARDS[team.brands.length],
-    partners,
+    partners: team.brands.map((id) => {
+      const { name: brand, category } = BRANDS_BY_ID.get(id);
+      return { name: brand, job: `Official ${JOBS[category]} Partner` };
+    }),
   };
 }
 
-/** The whole release as plain text, for pasting into a message. */
-export function releaseAsText({ name, headline, paragraphs, stewards, partners }, url) {
+/** The whole email as plain text, for pasting into a message. */
+export function releaseAsText({ name, headline, greeting, paragraphs, partners }, url) {
   return [
     `${name} ${headline}`,
+    greeting,
     ...paragraphs,
     partners.map((partner) => `${partner.name}: ${partner.job}`).join('\n'),
-    `Stewards’ note: ${stewards}`,
+    'Kind regards,\nThe communications team',
     `This is a parody. Make your own: ${url}`,
   ].join('\n\n');
 }

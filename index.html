@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Random F1 team name generator</title>
-  <meta name="description" content="Too many sponsors, one racing team. Spin up a ridiculous F1 team name, hold the sponsors you like, and send out the press release.">
+  <meta name="description" content="You’ve got mail from an F1 team with too many sponsors. Keep the ones you like, get another name, and forward it to a friend.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Random F1 team name generator">
-  <meta property="og:description" content="Too many sponsors, one racing team. Spin up a name and send out the press release.">
+  <meta property="og:description" content="You’ve got mail from an F1 team with too many sponsors.">
   <link rel="icon" href="favicon.png">
-  <link rel="preload" href="fonts/sofia-sans-extra-condensed-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     // Use the saved light or dark choice before anything is drawn, so the page doesn't flash.
     try {
@@ -21,68 +21,67 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <main>
-    <section class="hero">
-      <header>
-        <p><b>Random F1 team name generator</b></p>
-        <div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <button id="theme" type="button">Dark mode</button>
-      </header>
-      <h1><span id="name"></span><span id="headline"></span></h1>
-      <p id="announcer" class="hidden" role="status"></p>
-    </section>
+  <header>
+    <button id="inbox-button" type="button" aria-expanded="false" aria-controls="inbox">Inbox</button>
+    <p>Random F1 team name generator</p>
+    <button id="theme" type="button">Dark mode</button>
+  </header>
 
-    <section class="settings" aria-label="Settings">
-      <p>Tap a sponsor to hold it, then spin the rest.</p>
+  <nav id="inbox" aria-label="Inbox">
+    <h2>Inbox <span id="unread"></span></h2>
+    <ul id="emails"></ul>
+  </nav>
+
+  <main>
+    <h1 id="subject"></h1>
+    <p id="announcer" class="hidden" role="status"></p>
+
+    <div class="settings">
+      <p id="hint"></p>
       <div class="stepper">
         <button id="fewer" type="button" aria-label="One fewer sponsor">−</button>
         <span id="count">3 sponsors</span>
         <button id="more" type="button" aria-label="One more sponsor">+</button>
       </div>
       <select id="region" aria-label="Where the sponsors come from">
-        <option value="all">From anywhere</option>
-        <option value="us">From the US</option>
-        <option value="uk">From the UK</option>
-        <option value="au">From Australia</option>
-        <option value="dotcom">From the early internet</option>
+        <option value="all">Anywhere</option>
+        <option value="us">US</option>
+        <option value="uk">UK</option>
+        <option value="au">Australia</option>
+        <option value="dotcom">Dot-com era</option>
       </select>
-    </section>
-
-    <div class="release">
-      <article>
-        <h2>For immediate release</h2>
-        <div id="story"></div>
-        <p class="stewards"><b>Stewards’ note</b> <span id="stewards"></span></p>
-        <div class="actions">
-          <button id="copy" type="button">Copy press release</button>
-          <button id="save" type="button">Save picture</button>
-          <button id="hear" type="button">Hear the commentary</button>
-        </div>
-      </article>
-
-      <section class="board">
-        <h2>Partner classification</h2>
-        <ol id="partners"></ol>
-        <p>Times are seconds to say the name. Purple is fastest.</p>
-      </section>
     </div>
 
-    <section class="rivals">
-      <h2>Also in the paddock today</h2>
-      <ul id="rivals"></ul>
-    </section>
+    <article>
+      <div class="from">
+        <span id="badge" aria-hidden="true"></span>
+        <p><b id="sender"></b><span id="recipients"></span></p>
+        <time id="time"></time>
+      </div>
+
+      <p id="warning" hidden></p>
+      <div id="story"></div>
+      <dl id="partners"></dl>
+      <p>Kind regards,<br>The communications team</p>
+
+      <div class="attachments">
+        <button id="picture" type="button"><b>announcement.png</b> <span>Save picture</span></button>
+        <button id="radio" type="button"><b>Team radio</b> <span>Play message</span></button>
+        <button id="copy" type="button"><b>Plain text</b> <span>Copy email</span></button>
+      </div>
+
+      <footer>
+        <p>This email is a parody and is intended only for the named sponsor. If you’ve received it in error, you may now be a sponsor. <button id="unsubscribe" type="button">Unsubscribe</button></p>
+        <p>A silly thing by <a href="https://freddiewrit.es/">Freddie Harrison</a>, with a lot of help from AI. It’s all made up: I don’t own any of these brand names, nobody here endorses this, and I hope Liberty Media doesn’t sue me. If you’re a brand and you’d rather not be in here, <a href="https://freddiewrit.es/">get in touch</a> and I’ll take you out.</p>
+        <p>This website is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.</p>
+      </footer>
+    </article>
+
+    <div class="actions">
+      <button id="another" type="button">Send me another</button>
+      <button id="forward" type="button">Forward</button>
+    </div>
   </main>
-
-  <footer>
-    <p>A silly thing by <a href="https://freddiewrit.es/">Freddie Harrison</a>, with a lot of help from AI. It’s all made up: I don’t own any of these brand names, nobody here endorses this, and I hope Liberty Media doesn’t sue me. If you’re a brand and you’d rather not be in here, <a href="https://freddiewrit.es/">get in touch</a> and I’ll take you out.</p>
-    <p>This website is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.</p>
-  </footer>
-
-  <div class="bar">
-    <button id="spin" type="button">Spin</button>
-    <button id="undo" type="button" disabled>Undo</button>
-    <button id="share" type="button">Share</button>
-  </div>
 
   <div id="toast" role="status"></div>
   <noscript>This one needs JavaScript to come up with names.</noscript>

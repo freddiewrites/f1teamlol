@@ -2,13 +2,12 @@
 // which is what makes it easy to test (see tests/generator.test.js).
 //
 // A team is a small object:
-//   { brands: ['greggs', 'hsbc'], style: 'f1-team', livery: 3 }
-// Everything else (the name, the press release, the share link) is worked out from it.
+//   { brands: ['greggs', 'hsbc'], style: 'f1-team' }
+// Everything else (the name, the email, the share link) is worked out from it.
 
 import { BRANDS, BRANDS_BY_ID } from './brands.js';
 
 export const MAX_SPONSORS = 6;
-export const LIVERY_COUNT = 8;
 export const REGIONS = ['all', 'us', 'uk', 'au', 'dotcom'];
 
 // Every name starts with "Scuderia", ends with "Racing" or "F1 Team", or does both.
@@ -66,7 +65,6 @@ export function generateTeam({
   count = 3,
   keep = {},
   recent = [],
-  avoidLivery = null,
   random = Math.random,
 } = {}) {
   const kept = Object.entries(keep).map(([position, id]) => [Number(position), id]);
@@ -82,8 +80,7 @@ export function generateTeam({
     brands[i] ??= pickBrand({ region, used: brands.filter(Boolean), recent, random });
   }
 
-  const liveries = [...Array(LIVERY_COUNT).keys()].filter((n) => n !== avoidLivery);
-  return { brands, style: pickStyle(random), livery: pick(liveries, random) };
+  return { brands, style: pickStyle(random) };
 }
 
 /** Adds or removes one sponsor and leaves everything else alone. Held sponsors go last. */
@@ -109,7 +106,7 @@ export const teamName = (team) => nameParts(team).map((part) => part.text).join(
 
 /** Turns a team into the end of a web address, so a link brings back the same team. */
 export function teamToQuery(team) {
-  return `?team=${team.brands.join('.')}&style=${team.style}&livery=${team.livery}`;
+  return `?team=${team.brands.join('.')}&style=${team.style}`;
 }
 
 /** The reverse of teamToQuery. Returns null if the link is broken or a brand has been removed. */
@@ -117,13 +114,11 @@ export function teamFromQuery(query) {
   const params = new URLSearchParams(query);
   const brands = (params.get('team') ?? '').split('.');
   const style = params.get('style');
-  const livery = Number(params.get('livery') ?? NaN);
 
   const valid =
     brands.length <= MAX_SPONSORS &&
     new Set(brands).size === brands.length &&
     brands.every((id) => BRANDS_BY_ID.has(id)) &&
-    Object.hasOwn(STYLES, style ?? '') &&
-    Number.isInteger(livery) && livery >= 0 && livery < LIVERY_COUNT;
-  return valid ? { brands, style, livery } : null;
+    Object.hasOwn(STYLES, style ?? '');
+  return valid ? { brands, style } : null;
 }

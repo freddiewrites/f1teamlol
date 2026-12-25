@@ -1,6 +1,6 @@
 # Random F1 team name generator
 
-Too many sponsors, one racing team. A parody of the sponsor-heavy names in modern Formula 1.
+You’ve got mail from an F1 team with too many sponsors. A parody of the sponsor-heavy names in modern Formula 1.
 
 It's plain HTML, CSS and JavaScript. There's nothing to install and no build step, so the files here are the files that go live.
 
@@ -20,8 +20,8 @@ Then open <http://localhost:8000>. Opening `index.html` directly won't work, bec
 | `styles.css` | How it looks |
 | `js/brands.js` | Every sponsor. Add or remove brands here |
 | `js/generator.js` | The rules for building a name |
-| `js/release.js` | The press release. All the jokes are here |
-| `js/liveries.js` | The team colors |
+| `js/release.js` | The press release email. All the jokes are here |
+| `js/typing.js` | How the subject line gets retyped |
 | `js/image.js` | The picture people can save |
 | `js/app.js` | Connects the buttons to everything above |
 | `tests/` | Checks that the rules still work |
@@ -38,4 +38,4 @@ Share links store brand names, so removing a brand means old links that include 
 
 ## Credits
 
-Set in [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), used under the SIL Open Font License (`fonts/LICENSE.txt`).
+Set in [Inter](https://github.com/rsms/inter), used under the SIL Open Font License (`fonts/LICENSE.txt`).

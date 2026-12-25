@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BRANDS, BRANDS_BY_ID } from '../js/brands.js';
 import {
-  generateTeam, LIVERY_COUNT, MAX_SPONSORS, nameParts, REGIONS, resizeTeam, STYLES, teamFromQuery, teamName, teamToQuery,
+  generateTeam, MAX_SPONSORS, nameParts, REGIONS, resizeTeam, STYLES, teamFromQuery, teamName, teamToQuery,
 } from '../js/generator.js';
-import { LIVERIES } from '../js/liveries.js';
 import { releaseAsText, writeRelease } from '../js/release.js';
+import { keystrokes, LONGEST_TYPING } from '../js/typing.js';
 
 // Same "random" numbers every run, so a failure can be repeated.
 function seededRandom(seed) {
@@ -72,7 +72,7 @@ test('kept sponsors survive a shorter name', () => {
 });
 
 test('names follow the pattern of their style', () => {
-  const name = (style) => teamName({ brands: ['greggs', 'hsbc', 'nandos'], style, livery: 0 });
+  const name = (style) => teamName({ brands: ['greggs', 'hsbc', 'nandos'], style });
   assert.equal(name('f1-team'), 'Greggs HSBC Nando’s F1 Team');
   assert.equal(name('racing'), 'Greggs HSBC Nando’s Racing');
   assert.equal(name('scuderia'), 'Scuderia Greggs HSBC Nando’s');
@@ -93,16 +93,16 @@ test('team words only go at the start or end, never between sponsors', () => {
 });
 
 test('adding a sponsor keeps the others, and removing one spares held sponsors', () => {
-  const team = { brands: ['greggs', 'hsbc', 'nandos'], style: 'racing', livery: 2 };
+  const team = { brands: ['greggs', 'hsbc', 'nandos'], style: 'racing' };
   const bigger = resizeTeam(team, 1);
   assert.deepEqual(bigger.brands.slice(0, 3), team.brands);
   assert.equal(new Set(bigger.brands).size, 4);
-  assert.equal(bigger.livery, 2);
+  assert.equal(bigger.style, 'racing');
   assert.deepEqual(resizeTeam(team, -1, { held: ['nandos'] }).brands, ['greggs', 'nandos']);
   assert.deepEqual(resizeTeam(team, -1, { held: team.brands }).brands, ['greggs', 'hsbc']);
 });
 
-test('the same team always gets the same press release', () => {
+test('the same team always gets the same email', () => {
   for (const region of REGIONS) {
     for (const team of manyTeams({ region, count: 6 }, 50)) {
       const release = writeRelease(team);
@@ -125,12 +125,22 @@ test('a share link brings back the same team', () => {
 
 test('broken share links are ignored', () => {
   for (const query of [
-    '', '?team=', '?team=not-a-brand&style=racing&livery=1', '?team=greggs&style=nope&livery=1',
-    '?team=greggs&style=constructor&livery=1', '?team=greggs&style=racing', '?team=greggs&style=racing&livery=99',
-    '?team=greggs.greggs&style=racing&livery=1', '?team=greggs&style=racing&livery=1.5',
+    '', '?team=', '?team=not-a-brand&style=racing', '?team=greggs&style=nope', '?team=greggs&style=constructor',
+    '?team=greggs', '?team=greggs.greggs&style=racing',
   ]) assert.equal(teamFromQuery(query), null, query);
 });
 
-test('there is a set of colors for every livery number', () => {
-  assert.equal(LIVERIES.length, LIVERY_COUNT);
+test('typing changes only the words that are different, and ends on the new name', () => {
+  const from = ['Scuderia', 'Greggs', 'HSBC', 'Racing'];
+  const to = ['', 'Greggs', 'Canva', 'Racing'];
+  const keys = keystrokes(from, to);
+  for (const { words } of keys) assert.deepEqual([words[1], words[3]], ['Greggs', 'Racing']);
+  assert.ok(keys.some(({ words }) => words[0] === '' && words[2] === ''));
+  assert.deepEqual(keys.at(-1).words, to);
+  assert.deepEqual(keystrokes(to, to), []);
+});
+
+test('typing a very long name still finishes quickly', () => {
+  const long = Array(6).fill('National Geographic');
+  assert.ok(keystrokes(long, long.map((word) => `${word}!`.replace('N', 'n'))).at(-1).time <= LONGEST_TYPING + 1);
 });

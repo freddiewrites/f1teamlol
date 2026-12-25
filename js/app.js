@@ -1,44 +1,56 @@
 // Connects the page to the generator: listens for clicks, then updates what you see.
 
-import { generateTeam, MAX_SPONSORS, nameParts, resizeTeam, teamFromQuery, teamName, teamToQuery } from './generator.js';
-import { teamImage } from './image.js';
-import { LIVERIES } from './liveries.js';
+import { generateTeam, MAX_SPONSORS, nameParts, resizeTeam, STYLES, teamFromQuery, teamName, teamToQuery } from './generator.js';
+import { BRANDS_BY_ID } from './brands.js';
+import { releaseImage } from './image.js';
 import { releaseAsText, writeRelease } from './release.js';
+import { keystrokes } from './typing.js';
 
 const $ = (id) => document.getElementById(id);
-const LIGHTS = 5;
-const LIGHT_DELAY = 130; // milliseconds between start lights
 const REMEMBERED_BRANDS = 24;
-const RIVALS = 4;
+const INBOX_LIMIT = 40;
 
 // Everything the page needs to remember. Change this, then call render().
 const state = {
-  team: null,
-  release: null, // the press release for that team
-  previous: [], // teams you can go back to
-  held: new Set(), // ids of the sponsors you're holding
+  inbox: [], // every email, newest first: { team, release, time, read }
+  open: null, // the email you're reading
+  held: new Set(), // ids of the sponsors you're keeping
   recent: [], // brand ids used lately, so they don't come straight back
-  rivals: [],
 };
 
 const options = () => ({ region: $('region').value, recent: state.recent });
 const isTouch = () => matchMedia('(pointer: coarse)').matches;
 
-/** Makes a team the current one, remembering the one it replaces. */
-function show(team) {
-  if (state.team) state.previous.push(state.team);
-  setTeam(team);
+const newEmail = (team, minutesAgo = 0) => ({
+  team, release: writeRelease(team), time: new Date(Date.now() - minutesAgo * 60_000), read: false,
+});
+
+function openEmail(email) {
+  state.open = email;
+  email.read = true;
+  // Let go of any sponsor that isn't in this email.
+  state.held = new Set(email.team.brands.filter((id) => state.held.has(id)));
+  history.replaceState(null, '', teamToQuery(email.team));
+  render();
 }
 
-function setTeam(team) {
-  state.team = team;
-  state.release = writeRelease(team);
+/** Puts a new email at the top of the inbox and opens it. */
+function receive(team) {
+  const email = newEmail(team);
+  state.inbox = [email, ...state.inbox].slice(0, INBOX_LIMIT);
   state.recent = [...new Set([...team.brands, ...state.recent])].slice(0, REMEMBERED_BRANDS);
-  // Let go of any sponsor that's no longer in the name.
-  state.held = new Set(team.brands.filter((id) => state.held.has(id)));
-  history.replaceState(null, '', teamToQuery(team));
-  render();
-  $('announcer').textContent = teamName(team);
+  openEmail(email);
+  $('announcer').textContent = `New email: ${email.release.name} ${email.release.headline}`;
+}
+
+/** A few emails from other teams. */
+function junkMail(howMany, minutesApart = 0) {
+  const recent = [...state.recent];
+  return Array.from({ length: howMany }, (_, i) => {
+    const team = generateTeam({ region: $('region').value, count: 1 + Math.floor(Math.random() * 3), recent });
+    recent.push(...team.brands);
+    return newEmail(team, (i + 1) * minutesApart);
+  });
 }
 
 // --- Drawing the page ---
@@ -51,92 +63,67 @@ function make(tag, text = '', attributes = {}) {
   return element;
 }
 
-function renderHeadline() {
-  const pieces = nameParts(state.team).map((part) => (part.type === 'word'
-    ? make('span', part.text, { class: 'word' })
+function renderSubject({ team, release }) {
+  const pieces = nameParts(team).map((part) => (part.type === 'word'
+    ? make('span', part.text)
     : make('button', part.text, {
-      type: 'button', 'data-hold': part.id, 'aria-pressed': state.held.has(part.id), title: 'Hold this sponsor',
+      type: 'button', 'data-keep': part.id, 'aria-pressed': state.held.has(part.id), title: 'Keep this sponsor',
     })));
-  // Spaces between the pieces let the name wrap and copy like normal text.
-  $('name').replaceChildren(...pieces.flatMap((piece) => [piece, ' ']));
-  $('headline').textContent = state.release.headline;
-  fitName();
+  // Spaces between the pieces let the subject wrap and copy like normal text.
+  $('subject').replaceChildren(...pieces.flatMap((piece) => [piece, ' ']), release.headline);
 }
 
-/** Bigger type for short names, smaller for long ones, so they fill a similar space. */
-function fitName() {
-  const box = $('name').parentElement;
-  const letters = teamName(state.team).length;
-  const longest = Math.max(...nameParts(state.team).map((part) => part.text.length));
-  const roomy = Math.sqrt((box.clientWidth * innerHeight * 0.4) / (letters * 0.5));
-  const widest = box.clientWidth / (longest * 0.43);
-  $('name').style.fontSize = `${Math.max(38, Math.min(roomy, widest, 210))}px`;
+function renderMessage({ release, time }) {
+  $('badge').textContent = release.badge;
+  $('badge').style.background = release.color;
+  $('sender').textContent = release.sender;
+  $('recipients').textContent = `To: ${release.recipients}`;
+  $('time').textContent = clock(time);
+  $('warning').textContent = release.warning;
+  $('warning').hidden = !release.warning;
+  $('story').replaceChildren(...[release.greeting, ...release.paragraphs].map((text) => make('p', text)));
+  $('partners').replaceChildren(...release.partners.flatMap(({ name, job }) => [make('dt', name), make('dd', job)]));
 }
 
-function renderPartners() {
-  // Like a real classification, the quickest goes first.
-  const partners = state.release.partners.toSorted((a, b) => a.seconds - b.seconds);
-  $('partners').replaceChildren(...partners.map((partner, i) => {
-    const held = state.held.has(partner.id);
-    const row = make('li');
-    const about = make('span', '', { class: 'about' });
-    about.append(make('b', partner.name), make('span', partner.job));
-    const time = make('span', `${partner.seconds.toFixed(3)}`, { class: 'time', title: 'Seconds to say' });
-    if (i === 0 && partners.length > 1) time.classList.add('fastest');
-    row.append(
-      make('span', i + 1, { class: 'position' }),
-      make('span', partner.code, { class: 'code', 'aria-hidden': 'true' }),
-      about,
-      time,
-      make('button', held ? 'Held' : 'Hold', {
-        type: 'button', 'data-hold': partner.id, 'aria-pressed': held, 'aria-label': `Hold ${partner.name}`,
-      }),
+const clock = (time) => time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+function renderInbox() {
+  const unread = state.inbox.filter((email) => !email.read).length;
+  $('unread').textContent = unread || '';
+  $('emails').replaceChildren(...state.inbox.map((email, i) => {
+    const button = make('button', '', { type: 'button', 'data-email': i });
+    if (email === state.open) button.setAttribute('aria-current', 'true');
+    if (!email.read) button.classList.add('unread');
+    button.append(
+      make('b', email.release.sender.replace(' Communications', '')),
+      make('time', clock(email.time)),
+      make('span', `${email.release.name} ${email.release.headline}`),
     );
-    return row;
-  }));
-}
-
-function renderControls() {
-  const count = state.team.brands.length;
-  const allHeld = state.held.size === count;
-  $('count').textContent = count === 1 ? '1 sponsor' : `${count} sponsors`;
-  $('fewer').disabled = count === 1;
-  $('more').disabled = count === MAX_SPONSORS;
-  $('undo').disabled = state.previous.length === 0;
-  $('spin').disabled = allHeld;
-  $('spin').textContent = allHeld ? 'Let go of one first' : state.held.size ? 'Spin the rest' : 'Spin';
-}
-
-function render() {
-  const livery = LIVERIES[state.team.livery];
-  const style = document.documentElement.style;
-  style.setProperty('--main', livery.main);
-  style.setProperty('--main-ink', livery.mainInk);
-  style.setProperty('--accent', livery.accent);
-  style.setProperty('--accent-ink', livery.accentInk);
-  renderHeadline();
-  $('story').replaceChildren(...state.release.paragraphs.map((text) => make('p', text)));
-  $('stewards').textContent = state.release.stewards;
-  renderPartners();
-  renderControls();
-}
-
-function renderRivals() {
-  $('rivals').replaceChildren(...state.rivals.map((team, i) => {
     const item = make('li');
-    item.style.setProperty('--rival', LIVERIES[team.livery].main);
-    item.append(make('button', `${teamName(team)} ${writeRelease(team).headline}`, { type: 'button', 'data-rival': i }));
+    item.append(button);
     return item;
   }));
 }
 
-function newRivals() {
-  const recent = [];
-  return Array.from({ length: RIVALS }, () => {
-    const team = generateTeam({ region: $('region').value, count: 1 + Math.floor(Math.random() * 4), recent });
-    recent.push(...team.brands);
-    return team;
-  });
+function renderControls() {
+  const count = state.open.team.brands.length;
+  const allHeld = state.held.size === count;
+  $('count').textContent = count === 1 ? '1 sponsor' : `${count} sponsors`;
+  $('fewer').disabled = count === 1;
+  $('more').disabled = count === MAX_SPONSORS;
+  $('another').disabled = allHeld;
+  $('hint').textContent = allHeld
+    ? 'You’re keeping everyone. Let one go to get a new name.'
+    : state.held.size
+      ? 'Highlighted sponsors stay for the next email.'
+      : 'Tap a sponsor in the subject line to keep it.';
+}
+
+function render() {
+  renderSubject(state.open);
+  renderMessage(state.open);
+  renderInbox();
+  renderControls();
 }
 
 let toastTimer;
@@ -144,97 +131,126 @@ function toast(message) {
   $('toast').textContent = message;
   $('toast').classList.add('visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 2500);
+  toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 3000);
 }
 
-// --- The start lights ---
+// --- Retyping the subject line ---
 
-let startTimer = null;
+let typingFrame = null;
 let waitingTeam = null;
 
-function setLights(on) {
-  [...$('lights').children].forEach((light, i) => light.classList.toggle('on', i < on));
-}
-
-/** If the lights are still counting up, skip to the end. Returns true if they were. */
-function finishStart() {
+/** If the subject is still being typed, skip to the end. Returns true if it was. */
+function finishTyping() {
   if (!waitingTeam) return false;
-  clearInterval(startTimer);
-  setLights(0);
-  document.body.classList.remove('starting');
+  cancelAnimationFrame(typingFrame);
   const team = waitingTeam;
   waitingTeam = null;
-  show(team);
+  document.body.classList.remove('typing');
+  $('subject').style.minHeight = '';
+  receive(team);
   return true;
 }
 
-/** Five lights on, one by one. When they go out, the new name appears. */
-function lightsOut(team) {
+/** The subject as a list of pieces with fixed positions, ready for keystrokes(). */
+const wordsOf = (team, ids) => [
+  STYLES[team.style].before,
+  ...ids.map((id) => BRANDS_BY_ID.get(id)?.name ?? ''),
+  STYLES[team.style].after,
+  writeRelease(team).headline,
+];
+
+/** Rubs out the sponsors that are leaving and types in the new ones, then delivers the email. */
+function typeInto(team) {
+  const old = state.open.team;
   waitingTeam = team;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finishStart();
-  document.body.classList.add('starting');
-  let on = 1;
-  setLights(on);
-  startTimer = setInterval(() => {
-    on += 1;
-    if (on > LIGHTS) finishStart();
-    else setLights(on);
-  }, LIGHT_DELAY);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finishTyping();
+
+  // Line the two names up. If one is shorter, leave a gap where the extra sponsor goes.
+  const before = [...old.brands];
+  const after = [...team.brands];
+  if (after.length > before.length) before.push(null);
+  if (after.length < before.length) after.splice(before.findIndex((id) => !after.includes(id)), 0, null);
+  const keys = keystrokes(wordsOf(old, before), wordsOf(team, after));
+
+  document.body.classList.add('typing');
+  $('subject').style.minHeight = `${$('subject').offsetHeight}px`; // stops the page jumping
+  scrollTo({ top: 0 });
+  const start = performance.now();
+  const draw = (now) => {
+    const key = keys.findLast(({ time }) => time <= now - start) ?? { words: wordsOf(old, before), at: -1 };
+    if (key === keys.at(-1) || !keys.length) return finishTyping();
+    $('subject').replaceChildren(...key.words.flatMap((word, i) => {
+      const id = before[i - 1];
+      const piece = make(state.held.has(id) ? 'mark' : 'span', word);
+      if (i === key.at) piece.classList.add('cursor');
+      return word || i === key.at ? [piece, ' '] : [];
+    }));
+    typingFrame = requestAnimationFrame(draw);
+  };
+  typingFrame = requestAnimationFrame(draw);
 }
 
 // --- Buttons ---
 
-$('spin').addEventListener('click', () => {
-  if (finishStart()) return; // a second click skips the lights
-  const { brands, livery } = state.team;
+$('another').addEventListener('click', () => {
+  if (finishTyping()) return; // a second click skips the typing
+  const { brands } = state.open.team;
   const keep = Object.fromEntries([...brands.entries()].filter(([, id]) => state.held.has(id)));
-  lightsOut(generateTeam({ ...options(), count: brands.length, keep, avoidLivery: livery }));
+  typeInto(generateTeam({ ...options(), count: brands.length, keep }));
 });
 
-// Holding works from both the headline and the timing board.
-document.addEventListener('click', (event) => {
-  const id = event.target.dataset?.hold;
+$('subject').addEventListener('click', (event) => {
+  const id = event.target.dataset?.keep;
   if (!id) return;
-  const place = event.target.closest('#name') ? '#name' : '#partners';
-  finishStart();
-  if (!state.team.brands.includes(id)) return;
   if (!state.held.delete(id)) state.held.add(id);
-  render();
-  document.querySelector(`${place} [data-hold="${id}"]`).focus({ preventScroll: true }); // render() replaced the button
+  event.target.setAttribute('aria-pressed', state.held.has(id));
+  renderControls();
 });
 
 function resize(change) {
-  finishStart();
-  const target = state.team.brands.length + change;
-  if (target >= 1 && target <= MAX_SPONSORS) show(resizeTeam(state.team, change, { ...options(), held: [...state.held] }));
+  finishTyping();
+  const { team } = state.open;
+  const target = team.brands.length + change;
+  if (target >= 1 && target <= MAX_SPONSORS) typeInto(resizeTeam(team, change, { ...options(), held: [...state.held] }));
 }
 $('fewer').addEventListener('click', () => resize(-1));
 $('more').addEventListener('click', () => resize(1));
 
-$('undo').addEventListener('click', () => {
-  finishStart();
-  if (state.previous.length) setTeam(state.previous.pop());
-});
-
 $('region').addEventListener('change', () => {
-  finishStart();
+  finishTyping();
   state.held.clear();
-  state.rivals = newRivals();
-  renderRivals();
-  show(generateTeam({ ...options(), count: state.team.brands.length, avoidLivery: state.team.livery }));
+  typeInto(generateTeam({ ...options(), count: state.open.team.brands.length }));
 });
 
-$('rivals').addEventListener('click', (event) => {
-  const index = event.target.dataset.rival;
-  if (index === undefined) return;
-  finishStart();
-  const team = state.rivals[index];
-  state.held.clear();
-  state.rivals = newRivals();
-  renderRivals();
-  show(team);
+// On phones the inbox and the email take turns. On bigger screens you see both.
+const showInbox = (show) => {
+  document.body.classList.toggle('show-inbox', show);
+  $('inbox-button').setAttribute('aria-expanded', show);
+};
+$('inbox-button').addEventListener('click', () => {
+  finishTyping();
+  showInbox(!document.body.classList.contains('show-inbox'));
   scrollTo({ top: 0 });
-  $('spin').focus({ preventScroll: true });
+});
+
+$('emails').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-email]');
+  if (!button) return;
+  const email = state.inbox[button.dataset.email];
+  finishTyping();
+  state.held.clear();
+  openEmail(email);
+  showInbox(false);
+  scrollTo({ top: 0 });
+  // The list was redrawn, so put the keyboard focus back where it was.
+  document.querySelector('#emails [aria-current]').focus({ preventScroll: true });
+});
+
+$('unsubscribe').addEventListener('click', () => {
+  finishTyping();
+  state.inbox = [...junkMail(3), ...state.inbox].slice(0, INBOX_LIMIT);
+  renderInbox();
+  toast('Done. You’re now subscribed to three more teams.');
 });
 
 async function copy(text, message) {
@@ -255,22 +271,22 @@ async function openShareMenu(content) {
   }
 }
 
-$('share').addEventListener('click', () => {
-  finishStart();
-  const { name, headline } = state.release;
+$('forward').addEventListener('click', () => {
+  finishTyping();
+  const { name, headline } = state.open.release;
   if (navigator.share && isTouch()) openShareMenu({ text: `${name} ${headline}`, url: location.href });
-  else copy(location.href, 'Link copied');
+  else copy(location.href, 'Link copied. Paste it anywhere to forward this email.');
 });
 
 $('copy').addEventListener('click', () => {
-  finishStart();
-  copy(releaseAsText(state.release, location.href), 'Press release copied');
+  finishTyping();
+  copy(releaseAsText(state.open.release, location.href), 'Email text copied');
 });
 
-$('save').addEventListener('click', async () => {
-  finishStart();
+$('picture').addEventListener('click', async () => {
+  finishTyping();
   try {
-    const file = await teamImage(state.team, state.release);
+    const file = await releaseImage(state.open.release);
     if (isTouch() && navigator.canShare?.({ files: [file] })) return openShareMenu({ files: [file] });
     const url = URL.createObjectURL(file);
     make('a', '', { href: url, download: file.name }).click();
@@ -281,15 +297,15 @@ $('save').addEventListener('click', async () => {
 });
 
 if ('speechSynthesis' in window) {
-  $('hear').addEventListener('click', () => {
-    finishStart();
+  $('radio').addEventListener('click', () => {
+    finishTyping();
     speechSynthesis.cancel();
-    const line = new SpeechSynthesisUtterance(`It’s lights out, and away goes ${state.release.name}!`);
+    const line = new SpeechSynthesisUtterance(`It’s lights out, and away goes ${teamName(state.open.team)}!`);
     line.rate = 1.25;
     speechSynthesis.speak(line);
   });
 } else {
-  $('hear').hidden = true;
+  $('radio').hidden = true;
 }
 
 // --- Light and dark ---
@@ -312,9 +328,8 @@ systemDark.addEventListener('change', labelTheme);
 
 // --- Start ---
 
-new ResizeObserver(() => state.team && fitName()).observe($('name').parentElement);
-document.fonts.load('italic 900 20px "Sofia Sans Extra Condensed"').catch(() => {});
 labelTheme();
-state.rivals = newRivals();
-renderRivals();
-setTeam(teamFromQuery(location.search) ?? generateTeam(options()));
+const first = teamFromQuery(location.search) ?? generateTeam(options());
+state.recent = first.brands;
+state.inbox = junkMail(4, 23);
+receive(first);
