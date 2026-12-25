@@ -84,7 +84,8 @@ select option {
   color: var(--ink);
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
 }

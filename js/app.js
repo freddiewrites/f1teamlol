@@ -124,7 +124,8 @@ function renderControls() {
   $('count').textContent = count === 1 ? '1 sponsor' : `${count} sponsors`;
   $('fewer').disabled = count === 1;
   $('more').disabled = count === MAX_SPONSORS;
-  $('another').disabled = allHeld;
+  // Looks disabled but can still be pressed, so it can explain itself.
+  $('another').setAttribute('aria-disabled', allHeld);
   $('hint').textContent = allHeld
     ? 'You’re keeping everyone. Let one go to get a new name.'
     : state.held.size
@@ -214,6 +215,9 @@ function typeInto(team) {
 
 $('another').addEventListener('click', () => {
   if (finishTyping()) return; // a second click skips the typing
+  if (state.open.team.brands.every((id) => state.held.has(id))) {
+    return toast('You’ll need to let go of a sponsor first.');
+  }
   typeInto(nextTeam(state.open.team, { ...options(), held: [...state.held] }));
 });
 
