@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Random F1 team name generator</title>
+  <title>F1 team name generator</title>
   <meta name="description" content="You’ve got mail from an F1 team with too many sponsors. Keep the ones you like, get another name, and forward it to a friend.">
   <meta name="color-scheme" content="light dark">
-  <meta property="og:title" content="Random F1 team name generator">
+  <meta property="og:title" content="F1 team name generator">
   <meta property="og:description" content="You’ve got mail from an F1 team with too many sponsors.">
   <link rel="icon" href="favicon.png" sizes="96x96">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
 <body>
   <header>
     <button id="inbox-button" type="button" aria-expanded="false" aria-controls="inbox">Inbox</button>
-    <p><span>Random </span>F1 team name generator</p>
+    <p>F1 team name generator</p>
     <button id="help-button" type="button" aria-haspopup="dialog">What is this?</button>
   </header>
 
@@ -81,7 +81,7 @@
   <!-- The controls in here are pictures of the real ones, so everything fits on a phone. -->
   <dialog id="help" aria-labelledby="help-title">
     <div class="help-top">
-      <h2 id="help-title">What is this?</h2>
+      <h2 id="help-title" tabindex="-1" autofocus>What is this?</h2>
       <button id="help-close" type="button">Close</button>
     </div>
     <p>F1 teams keep adding sponsors to their names. This site makes up even sillier ones and announces them by email. It’s a parody, and none of these teams are real.</p>

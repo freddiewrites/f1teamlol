@@ -475,6 +475,7 @@ body:has(#help[open]) {
 
 .help-top h2 {
   padding: 0;
+  outline: 0; /* it only takes the focus so that the Close button doesn't start with a ring */
 }
 
 .help-top button {
@@ -633,10 +634,6 @@ body:has(#help[open]) {
   header {
     font-size: 14px;
     line-height: 1.3;
-  }
-
-  header p span {
-    display: none;
   }
 
   #help {

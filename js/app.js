@@ -242,8 +242,8 @@ $('emails').addEventListener('click', (event) => {
   openEmail(email);
   showInbox(false);
   scrollTo({ top: 0 });
-  // The list was redrawn, so put the keyboard focus back where it was.
-  document.querySelector('#emails [aria-current]').focus({ preventScroll: true });
+  // The list was redrawn, so put the focus back for anyone using a keyboard (detail is 0 for key presses).
+  if (event.detail === 0) document.querySelector('#emails [aria-current]').focus({ preventScroll: true });
 });
 
 $('unsubscribe').addEventListener('click', () => {

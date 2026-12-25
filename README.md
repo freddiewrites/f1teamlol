@@ -1,4 +1,4 @@
-# Random F1 team name generator
+# F1 team name generator
 
 You’ve got mail from an F1 team with too many sponsors. A parody of the sponsor-heavy names in modern Formula 1.
 
