@@ -4,7 +4,6 @@
 // The same team always gets the same release. That way a shared link shows
 // your friend exactly what you saw.
 
-import { BRANDS_BY_ID } from './brands.js';
 import { nameParts, teamName } from './generator.js';
 
 const HEADLINES = [
@@ -60,21 +59,6 @@ const WARNINGS = {
 // Background colors for the round initials. White text is readable on all of them.
 const COLORS = ['#c4121f', '#1c4f9c', '#0b6b47', '#6b3fa0', '#a34700', '#0f6674', '#a3195b', '#4a5568'];
 
-const JOBS = {
-  food: 'Catering',
-  tech: 'Turning It Off and On Again',
-  social: 'Oversharing',
-  media: 'Something to Watch',
-  shops: 'Retail Therapy',
-  money: 'Counting',
-  travel: 'Getting There',
-  home: 'Odd Jobs',
-  search: 'Looking Things Up',
-  internet: 'Dial-Up',
-  websites: 'Under Construction',
-  software: 'Buffering',
-};
-
 const LETTERS_PER_SECOND = 14; // a brisk commentator
 const METERS_PER_SECOND = 89.4; // 200 mph
 
@@ -119,20 +103,15 @@ export function writeRelease(team) {
       choose(DRIVER, 'driver'),
       `The name takes a commentator about ${seconds.toFixed(1)} seconds to say. In that time, a car at 200 mph covers about ${meters} meters.`,
     ],
-    partners: team.brands.map((id) => {
-      const { name: brand, category } = BRANDS_BY_ID.get(id);
-      return { name: brand, job: `Official ${JOBS[category]} Partner` };
-    }),
   };
 }
 
 /** The whole email as plain text, for pasting into a message. */
-export function releaseAsText({ name, headline, greeting, paragraphs, partners }, url) {
+export function releaseAsText({ name, headline, greeting, paragraphs }, url) {
   return [
     `${name} ${headline}`,
     greeting,
     ...paragraphs,
-    partners.map((partner) => `${partner.name}: ${partner.job}`).join('\n'),
     'Kind regards,\nThe communications team',
     `This is a parody. Make your own: ${url}`,
   ].join('\n\n');

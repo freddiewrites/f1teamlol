@@ -82,7 +82,6 @@ function renderMessage({ release, time }) {
   $('warning').textContent = release.warning;
   $('warning').hidden = !release.warning;
   $('story').replaceChildren(...[release.greeting, ...release.paragraphs].map((text) => make('p', text)));
-  $('partners').replaceChildren(...release.partners.flatMap(({ name, job }) => [make('dt', name), make('dd', job)]));
 }
 
 const clock = (time) => time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
