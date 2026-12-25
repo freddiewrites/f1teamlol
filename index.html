@@ -41,10 +41,11 @@
 
     <div class="settings">
       <p id="hint"></p>
+      <!-- The icons carry their own size and color, so they still show if a browser has an old styles.css saved. -->
       <div class="stepper">
-        <button id="fewer" type="button" aria-label="One fewer sponsor"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg></button>
+        <button id="fewer" type="button" aria-label="One fewer sponsor"><svg viewBox="0 0 12 12" width="12" height="12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6h10"/></svg></button>
         <span id="count">3 sponsors</span>
-        <button id="more" type="button" aria-label="One more sponsor"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10"/></svg></button>
+        <button id="more" type="button" aria-label="One more sponsor"><svg viewBox="0 0 12 12" width="12" height="12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6h10M6 1v10"/></svg></button>
       </div>
       <select id="region" aria-label="Where the sponsors come from">
         <option value="all">Worldwide</option>
@@ -131,7 +132,7 @@
         <p><b>Tap a sponsor</b> to keep it. Tap it again to let it go.</p>
       </li>
       <li>
-        <span class="example" aria-hidden="true"><span class="sample"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg>3 sponsors<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10"/></svg></span></span>
+        <span class="example" aria-hidden="true"><span class="sample"><svg viewBox="0 0 12 12" width="12" height="12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6h10"/></svg>3 sponsors<svg viewBox="0 0 12 12" width="12" height="12" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6h10M6 1v10"/></svg></span></span>
         <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
         <p><b>Add or remove</b> sponsors.</p>
       </li>
