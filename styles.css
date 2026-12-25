@@ -409,6 +409,11 @@ article {
   stroke-linecap: round;
 }
 
+/* Solid ear pads, so the lines behind them don't show. */
+.attachments rect {
+  fill: var(--accent);
+}
+
 .attachments span {
   color: var(--quiet);
   font-weight: 400;
