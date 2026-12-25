@@ -357,15 +357,25 @@ $('desktop').addEventListener('click', (event) => {
   if (file) toast(file.dataset.says);
 });
 
-// --- Contact link ---
+// --- Emailing Freddie ---
 
 // The address is spelled backward and only put together when somebody clicks, so programs
 // that collect email addresses won't find it in the code or on the page.
+function emailFreddie(subject, body = '') {
+  const address = ['olleh', 'se.tirweidderf'].map((part) => [...part].reverse().join('')).join('@');
+  const href = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  make('a', '', { href }).click();
+  toast(`Opening an email to ${address}`); // so people without an email app can still see it
+}
+
 $('contact').addEventListener('click', (event) => {
   event.preventDefault();
-  const address = ['olleh', 'se.tirweidderf'].map((part) => [...part].reverse().join('')).join('@');
-  make('a', '', { href: `mailto:${address}?subject=${encodeURIComponent('F1 team name generator')}` }).click();
-  toast(`Opening an email to ${address}`); // so people without an email app can still see it
+  emailFreddie('F1 team name generator');
+});
+
+$('suggest').addEventListener('click', () => {
+  $('settings').close();
+  emailFreddie('F1 sponsor', 'Hi Freddie,\n\nPlease add this sponsor: ');
 });
 
 // --- Boxes that open over the page ---
