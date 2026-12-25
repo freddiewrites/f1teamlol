@@ -53,6 +53,8 @@ export async function releaseImage({ name, headline, sender, badge, color, recip
   context.fillStyle = '#e3e5e9';
   context.fillRect(MARGIN, 558, WIDTH - MARGIN * 2, 2);
   write('This email is a parody. Not a real team, sadly.', MARGIN, 598, '400 24px', '#646872');
+  context.textAlign = 'right';
+  write('manysponsors.com', WIDTH - MARGIN, 598, '600 24px', '#1b1d21');
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   return new File([blob], 'announcement.png', { type: 'image/png' });

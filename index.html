@@ -8,6 +8,14 @@
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="F1 team name generator">
   <meta property="og:description" content="You’ve got mail from an F1 team with too many sponsors.">
+  <!-- The picture chat apps show with a link. It needs the full address. There's no og:url or
+       canonical link on purpose: some apps would swap a shared team for the plain home page. -->
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://manysponsors.com/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An email with the subject line: Scuderia Greggs HSBC DocuSign Taco Bell Racing announces name, runs out of breath">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.png" sizes="96x96">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -83,6 +91,15 @@
       <button id="forward" type="button">Forward</button>
     </div>
   </main>
+
+  <!-- Only shown on wide screens, on the desktop behind the email window. -->
+  <aside id="desktop" aria-label="Desktop files">
+    <button type="button" data-says="This was out of date before you opened it."><svg viewBox="0 0 48 48" aria-hidden="true"><path class="page" d="M9 2h20l10 10v34H9z"/><path d="M29 2v10h10M16 22h16M16 29h16M16 36h10"/></svg>team name FINAL final v9.doc</button>
+    <button type="button" data-says="There are too many invoices to display."><svg viewBox="0 0 48 48" aria-hidden="true"><path class="folder" d="M3 11a3 3 0 0 1 3-3h12l4 5h20a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/></svg>Invoices</button>
+    <button type="button" data-says="It’s one page. It says “everywhere”."><svg viewBox="0 0 48 48" aria-hidden="true"><path class="page" d="M9 2h20l10 10v34H9z"/><path d="M29 2v10h10M16 22h16M16 29h16M16 36h10"/></svg>Where to put the logos.pdf</button>
+    <button type="button" data-says="This folder is full."><svg viewBox="0 0 48 48" aria-hidden="true"><path class="folder" d="M3 11a3 3 0 0 1 3-3h12l4 5h20a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/></svg>Apologies to the stewards</button>
+    <button type="button" data-says="You had one job."><svg viewBox="0 0 48 48" aria-hidden="true"><path class="page" d="M9 2h20l10 10v34H9z"/><path d="M29 2v10h10M16 22h16M16 29h16M16 36h10"/></svg>Budget cap (do not open).xls</button>
+  </aside>
 
   <dialog id="forward-box" aria-labelledby="forward-title">
     <div class="box-top">

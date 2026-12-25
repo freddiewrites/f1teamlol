@@ -715,6 +715,110 @@ dialog::backdrop {
   visibility: visible;
 }
 
+#desktop {
+  display: none;
+}
+
+/* Big screens: the email app sits in a window on a desktop. */
+@media (min-width: 1360px) and (min-height: 760px) {
+  html {
+    display: grid;
+    place-items: center;
+    height: 100vh;
+    overflow: hidden;
+    background: light-dark(#cfd5dd, #0b0c0e);
+  }
+
+  body {
+    position: relative;
+    width: min(1240px, 100vw - 112px);
+    height: min(840px, 100vh - 72px);
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 1px light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.14)),
+      0 30px 80px rgb(0 0 0 / 0.28);
+  }
+
+  header {
+    position: relative;
+    justify-content: space-between;
+    padding: 0 22px;
+    background: var(--side);
+  }
+
+  /* The three window buttons: one dot, plus two copies made with shadows */
+  header::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--edge);
+    box-shadow: 20px 0 var(--edge), 40px 0 var(--edge);
+    opacity: 0.55;
+  }
+
+  header p {
+    position: absolute;
+    inset: 0;
+    width: fit-content;
+    height: fit-content;
+    margin: auto;
+  }
+
+  #inbox,
+  main {
+    overflow-y: auto;
+  }
+
+  #toast {
+    position: absolute;
+  }
+}
+
+/* Wide enough to see the desktop beside the window. */
+@media (min-width: 1600px) and (min-height: 760px) {
+  #desktop {
+    position: fixed;
+    top: 32px;
+    right: 24px;
+    display: grid;
+    gap: 14px;
+    width: 136px;
+  }
+
+  #desktop button {
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  #desktop button:hover {
+    background: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  }
+
+  #desktop svg {
+    display: block;
+    width: 52px;
+    margin: 0 auto 6px;
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 1.6;
+  }
+
+  #desktop .page {
+    fill: var(--paper);
+  }
+
+  #desktop .folder {
+    fill: var(--accent);
+    stroke: none;
+  }
+}
+
 @media (max-width: 860px) {
   body {
     grid-template-columns: minmax(0, 1fr);

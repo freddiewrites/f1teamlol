@@ -143,6 +143,12 @@ function toast(message) {
   toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 3000);
 }
 
+/** The page scrolls on small screens. On big ones, the email scrolls inside its window. */
+function backToTop() {
+  scrollTo({ top: 0 });
+  document.querySelector('main').scrollTop = 0;
+}
+
 // --- Retyping the subject line ---
 
 let typingFrame = null;
@@ -183,7 +189,7 @@ function typeInto(team) {
 
   document.body.classList.add('typing');
   $('subject').style.minHeight = `${$('subject').offsetHeight}px`; // stops the page jumping
-  scrollTo({ top: 0 });
+  backToTop();
   const start = performance.now();
   const draw = (now) => {
     const key = keys.findLast(({ time }) => time <= now - start) ?? { words: wordsOf(old, before), at: -1 };
@@ -239,7 +245,7 @@ const showInbox = (show) => {
 $('inbox-button').addEventListener('click', () => {
   finishTyping();
   showInbox(!document.body.classList.contains('show-inbox'));
-  scrollTo({ top: 0 });
+  backToTop();
 });
 
 $('emails').addEventListener('click', (event) => {
@@ -250,7 +256,7 @@ $('emails').addEventListener('click', (event) => {
   state.held.clear();
   openEmail(email);
   showInbox(false);
-  scrollTo({ top: 0 });
+  backToTop();
   // The list was redrawn, so put the focus back for anyone using a keyboard (detail is 0 for key presses).
   if (event.detail === 0) document.querySelector('#emails [aria-current]').focus({ preventScroll: true });
 });
@@ -341,6 +347,13 @@ if ('speechSynthesis' in window) {
 } else {
   $('radio').hidden = true;
 }
+
+// --- Desktop files ---
+
+$('desktop').addEventListener('click', (event) => {
+  const file = event.target.closest('[data-says]');
+  if (file) toast(file.dataset.says);
+});
 
 // --- Contact link ---
 
