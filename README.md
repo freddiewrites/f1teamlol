@@ -21,6 +21,7 @@ Then open <http://localhost:8000>. Opening `index.html` directly won't work, bec
 | `js/brands.js` | Every sponsor. Add or remove brands here |
 | `js/generator.js` | The rules for building a name |
 | `js/release.js` | The press release email. All the jokes are here |
+| `js/abbreviations.js` | The initials an email comes from, and the ones to avoid |
 | `js/typing.js` | How the subject line gets retyped |
 | `js/image.js` | The picture that goes with a forwarded email |
 | `link-card.png` | The picture chat apps show with a link |

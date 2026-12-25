@@ -4,6 +4,7 @@ import { BRANDS, BRANDS_BY_ID } from '../js/brands.js';
 import {
   generateTeam, MAX_SPONSORS, nameParts, nextTeam, REGIONS, STYLES, teamFromQuery, teamName, teamToQuery,
 } from '../js/generator.js';
+import { AVOID_ALONE, AVOID_ANYWHERE, badgeFor, isUnfortunate, shortCode } from '../js/abbreviations.js';
 import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from '../js/release.js';
 import { keystrokes, LONGEST_TYPING } from '../js/typing.js';
 
@@ -235,5 +236,33 @@ test('a held sponsor stays when the region changes, and the rest come from the n
     assert.equal(region, 'yc');
     assert.equal(brands[1], 'hsbc');
     for (const id of [brands[0], brands[2]]) assert.ok(BRANDS_BY_ID.get(id).regions.includes('yc'));
+  }
+});
+
+test('emails come from the sponsors\' initials', () => {
+  const from = (style, ...brands) => writeRelease({ brands, style, region: 'all' }).sender;
+  assert.equal(from('scuderia-racing', 'greggs', 'hsbc'), 'SGH Racing Communications');
+  assert.equal(from('racing', 'greggs', 'the-ivy'), 'GI Racing Communications');
+  assert.equal(from('racing', 'greggs'), 'GRE Racing Communications');
+  assert.equal(from('racing', 'the-ivy'), 'IVY Racing Communications');
+});
+
+test('unfortunate initials are swapped for the start of the first sponsor', () => {
+  const release = writeRelease({ brands: ['kfc', 'klarna', 'klm'], style: 'racing', region: 'all' });
+  assert.equal(release.sender, 'KFC Racing Communications');
+  assert.equal(release.badge, 'KF');
+  // This one is fine as three letters, but not as the two in the badge.
+  assert.equal(writeRelease({ brands: ['subway', 'greggs'], style: 'scuderia', region: 'all' }).badge, 'S');
+});
+
+test('no word on the list can end up in an email, whichever sponsors are first', () => {
+  for (const word of [...AVOID_ANYWHERE, ...AVOID_ALONE]) {
+    assert.match(word, /^[A-Z]{2,}$/);
+    assert.ok(isUnfortunate(word));
+    assert.notEqual(shortCode([...word], 'Greggs'), word);
+  }
+  for (const { name } of BRANDS) {
+    const code = shortCode([name], name);
+    assert.ok(!isUnfortunate(code) && !isUnfortunate(badgeFor(code)) && code !== 'F1', `${name}: ${code}`);
   }
 });

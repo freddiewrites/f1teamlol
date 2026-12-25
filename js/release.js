@@ -4,6 +4,7 @@
 // The same team always gets the same release. That way a shared link shows
 // your friend exactly what you saw.
 
+import { badgeFor, shortCode } from './abbreviations.js';
 import { nameParts, teamName } from './generator.js';
 
 const HEADLINES = [
@@ -85,13 +86,6 @@ const UNITS = { all: METRIC, us: FEET, uk: YARDS, au: METRIC, valley: FEET, yc: 
 /** Roughly how long some text takes to say, in seconds. */
 const secondsToSay = (text) => text.length / LETTERS_PER_SECOND;
 
-/** "Scuderia Greggs HSBC Racing" becomes "SGH". A single letter looks odd, so "Greggs Racing" becomes "GRE". */
-function initials(team) {
-  const words = nameParts(team).filter((part, i) => part.type === 'sponsor' || i === 0).map((part) => part.text);
-  const letters = words.map((word) => word.replace(/^The /, '').match(/[\p{L}\p{N}]/u)[0]).join('');
-  return (letters.length > 1 ? letters : words[0].slice(0, 3)).toUpperCase();
-}
-
 /** Turns text into a number that is always the same for the same text. */
 function numberFrom(text) {
   let number = 7;
@@ -107,13 +101,16 @@ export function writeRelease(team) {
   const { speed, covers, distance } = UNITS[team.region];
   const howFar = Math.round((seconds * covers) / 10) * 10;
 
-  const code = initials(team);
+  // The sponsors' initials, starting with an S if the name starts with "Scuderia".
+  const parts = nameParts(team);
+  const sponsors = parts.filter((part) => part.type === 'sponsor').map((part) => part.text);
+  const code = shortCode(parts[0].type === 'word' ? [parts[0].text, ...sponsors] : sponsors, sponsors[0]);
 
   return {
     name,
     headline: choose(HEADLINES, 'headline'),
     sender: `${code} Racing Communications`,
-    badge: code.slice(0, 2),
+    badge: badgeFor(code),
     color: choose(COLORS, 'color'),
     recipients: choose(RECIPIENTS, 'recipients'),
     warning: WARNINGS[team.brands.length] ?? '',
