@@ -83,15 +83,17 @@ export function generateTeam({
   return { brands, style: pickStyle(random), region };
 }
 
-/** Adds or removes one sponsor and leaves everything else alone. Held sponsors go last. */
-export function resizeTeam(team, change, { held = [], ...options } = {}) {
-  let { brands } = team;
-  if (change < 0) {
-    const loose = brands.findLastIndex((id) => !held.includes(id));
-    brands = brands.toSpliced(loose === -1 ? brands.length - 1 : loose, 1);
-  }
-  const count = brands.length + (change > 0 ? 1 : 0);
-  return { ...team, brands: generateTeam({ ...options, count, keep: { ...brands } }).brands };
+/** Which sponsor goes when the name gets shorter: the last one you're not keeping, or just the last one. */
+export function leavingPosition(brands, held) {
+  const loose = brands.findLastIndex((id) => !held.includes(id));
+  return loose === -1 ? brands.length - 1 : loose;
+}
+
+/** The next team after this one. Held sponsors stay and all the others are new. change can be 1 or -1 to add or remove one. */
+export function nextTeam(team, { change = 0, held = [], ...options } = {}) {
+  const brands = change < 0 ? team.brands.toSpliced(leavingPosition(team.brands, held), 1) : team.brands;
+  const keep = Object.fromEntries([...brands.entries()].filter(([, id]) => held.includes(id)));
+  return generateTeam({ ...options, count: brands.length + Math.max(0, change), keep });
 }
 
 /** Splits a team's name into pieces, so the page can tell sponsors from filler words. */

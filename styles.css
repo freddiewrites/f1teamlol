@@ -297,6 +297,7 @@ article {
 }
 
 .stepper {
+  position: relative;
   display: flex;
   align-items: center;
   border: 1px solid var(--edge);
@@ -310,7 +311,35 @@ article {
   min-height: 42px;
   padding: 0;
   border: 0;
-  font-size: 20px;
+  touch-action: manipulation; /* quick taps shouldn't zoom the page on a phone */
+}
+
+/* Each button also covers its half of the label, and a little above and below, so it's easy to hit. */
+.stepper button::after {
+  content: "";
+  position: absolute;
+  inset: -5px 50% -5px -5px;
+}
+
+.stepper #more::after {
+  inset: -5px -5px -5px 50%;
+}
+
+.stepper button:active:enabled svg {
+  opacity: 0.4;
+}
+
+.stepper svg,
+.sample svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.stepper svg {
+  display: block;
+  margin: auto;
 }
 
 .stepper span {
@@ -670,11 +699,6 @@ dialog::backdrop {
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
-}
-
-.sample i {
-  font-size: 20px;
-  font-style: normal;
 }
 
 .arrow-sample::after {
