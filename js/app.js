@@ -348,7 +348,7 @@ if ('speechSynthesis' in window) {
     finishTyping();
     speechSynthesis.cancel();
     const line = new SpeechSynthesisUtterance(`It’s lights out, and away goes ${teamName(state.open.team)}!`);
-    line.rate = 1.25;
+    line.rate = 0.9; // a little slower than normal, so long names are easy to follow
     speechSynthesis.speak(line);
   });
 } else {
