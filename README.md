@@ -23,6 +23,7 @@ Then open <http://localhost:8000>. Opening `index.html` directly won't work, bec
 | `js/release.js` | The press release email. All the jokes are here |
 | `js/abbreviations.js` | The initials an email comes from, and the ones to avoid |
 | `js/typing.js` | How the subject line gets retyped |
+| `js/radio.js` | The voice for the team radio message |
 | `js/image.js` | The picture that goes with a forwarded email |
 | `link-card.png` | The picture chat apps show with a link |
 | `CNAME` | Tells GitHub Pages the site's web address |

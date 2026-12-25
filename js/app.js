@@ -5,6 +5,7 @@ import {
 } from './generator.js';
 import { BRANDS_BY_ID } from './brands.js';
 import { releaseImage } from './image.js';
+import { canSpeak, loadVoices, speak } from './radio.js';
 import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from './release.js';
 import { keystrokes } from './typing.js';
 
@@ -343,13 +344,11 @@ $('picture').addEventListener('click', async () => {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 });
 
-if ('speechSynthesis' in window) {
+if (canSpeak()) {
+  loadVoices();
   $('radio').addEventListener('click', () => {
     finishTyping();
-    speechSynthesis.cancel();
-    const line = new SpeechSynthesisUtterance(`It’s lights out, and away goes ${teamName(state.open.team)}!`);
-    line.rate = 1.25;
-    speechSynthesis.speak(line);
+    speak(`It’s lights out, and away goes ${teamName(state.open.team)}!`);
   });
 } else {
   $('radio').hidden = true;
