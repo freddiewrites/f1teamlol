@@ -8,13 +8,45 @@
 const BRANDS_BY_REGION = {
   // Known more or less everywhere. These get mixed into every country.
   global: {
-    food: ["McDonald's", 'KFC', 'Burger King', 'Subway', 'Pizza Hut', "Domino's", 'Starbucks', 'Pepsi'],
-    tech: ['Google', 'Microsoft', 'Apple', 'Samsung', 'Sony', 'Dropbox', 'GitHub', 'WordPress'],
-    social: ['Facebook', 'Instagram', 'LinkedIn', 'Pinterest', 'Reddit', 'WhatsApp', 'Snapchat'],
-    media: ['Netflix', 'Spotify', 'YouTube', 'Disney', 'Wikipedia', 'National Geographic'],
-    shops: ['Amazon', 'eBay', 'Nike', 'Adidas'],
-    money: ['PayPal'],
-    travel: ['Airbnb'],
+    food: [
+      "McDonald's", 'KFC', 'Burger King', 'Subway', 'Pizza Hut', "Domino's", 'Starbucks', 'Pepsi',
+      'Haribo', 'Nutella', 'Toblerone', 'Pringles', 'Nespresso', 'Babybel', 'Kikkoman', 'Chupa Chups',
+    ],
+    tech: [
+      'Google', 'Microsoft', 'Apple', 'Samsung', 'Sony', 'Dropbox', 'GitHub', 'WordPress', 'Nintendo',
+      'Canon', 'Epson', 'Philips', 'Panasonic', 'Nokia', 'BlackBerry', 'Casio', 'TomTom',
+    ],
+    social: [
+      'Facebook', 'Instagram', 'LinkedIn', 'Pinterest', 'Reddit', 'WhatsApp', 'Snapchat', 'TikTok',
+      'Tinder', 'Strava', 'Skype',
+    ],
+    media: [
+      'Netflix', 'Spotify', 'YouTube', 'Disney', 'Wikipedia', 'National Geographic', 'Duolingo',
+      'Eurosport', 'Audible', 'Shazam',
+    ],
+    shops: [
+      'Amazon', 'eBay', 'Nike', 'Adidas', 'IKEA', 'Lidl', 'Aldi', 'H&M', 'Zara', 'Uniqlo', 'Decathlon',
+      'LEGO', 'Crocs', 'Birkenstock', '7-Eleven', 'Spar', 'Temu', 'Carrefour', 'Etsy',
+    ],
+    money: [
+      'PayPal', 'Visa', 'Mastercard', 'American Express', 'Western Union', 'Klarna', 'Revolut',
+      'Santander', 'Deutsche Bank', 'Allianz', 'AXA', 'ING', 'UBS', 'Coinbase',
+    ],
+    travel: [
+      'Airbnb', 'Ryanair', 'Lufthansa', 'KLM', 'Emirates', 'Uber', 'Booking.com', 'Tripadvisor',
+      'Trivago', 'Hertz', 'Europcar', 'Holiday Inn', 'Hilton', 'Eurostar', 'FlixBus', 'AirAsia',
+    ],
+    home: [
+      'Dyson', 'Duracell', 'Velcro', 'Post-it', 'Bosch', 'Durex', 'Colgate', 'Nivea', 'Gillette',
+      'Kärcher',
+    ],
+    business: [
+      'Salesforce', 'DocuSign', 'Slack', 'Zoom', 'SAP', 'Oracle', 'Workday', 'HubSpot', 'Zendesk',
+      'Mailchimp', 'SurveyMonkey', 'Adobe', 'Cisco', 'IBM', 'ServiceNow', 'Accenture', 'Deloitte', 'KPMG',
+      'PwC', 'McKinsey', 'Capgemini', 'Gartner', 'Xerox', 'WeWork', 'Regus', 'Squarespace', 'GoDaddy',
+      'McAfee', 'NordVPN', 'Calendly',
+    ],
+    delivery: ['DHL', 'FedEx', 'UPS', 'DPD', 'Maersk'],
   },
 
   us: {
@@ -24,11 +56,19 @@ const BRANDS_BY_REGION = {
       'Ruby Tuesday', "Papa John's", 'Panera Bread', 'Sonic Drive-In', 'Jack in the Box',
       'Texas Roadhouse', 'LongHorn Steakhouse', 'Chipotle', 'Five Guys', 'Waffle House',
     ],
-    shops: ['Walmart', 'Costco', 'Home Depot', 'Bed Bath & Beyond', 'Dollar Tree', 'RadioShack'],
-    money: ['Wells Fargo', 'Geico', 'State Farm', 'H&R Block', 'Venmo'],
+    shops: [
+      'Walmart', 'Costco', 'Home Depot', 'Bed Bath & Beyond', 'Dollar Tree', 'RadioShack', 'Target',
+      'Best Buy', 'Walgreens',
+    ],
+    money: [
+      'Wells Fargo', 'Geico', 'State Farm', 'H&R Block', 'Venmo', 'Progressive', 'Allstate', 'Aflac',
+      'TurboTax',
+    ],
     media: ['CNN', 'The New York Times', 'Forbes', 'BuzzFeed'],
-    travel: ['Greyhound', 'Spirit Airlines', 'Motel 6'],
-    home: ['WD-40', 'Tupperware', 'Roto-Rooter', 'Kleenex'],
+    travel: ['Greyhound', 'Spirit Airlines', 'Motel 6', 'Amtrak', 'JetBlue', 'U-Haul'],
+    home: ['WD-40', 'Tupperware', 'Roto-Rooter', 'Kleenex', 'Febreze', 'Ziploc'],
+    business: ['LegalZoom'],
+    delivery: ['DoorDash'],
   },
 
   uk: {
@@ -40,12 +80,20 @@ const BRANDS_BY_REGION = {
     ],
     shops: [
       'Tesco', "Sainsbury's", 'Asda', 'Morrisons', 'Boots', 'Marks & Spencer', 'John Lewis', 'Argos',
-      'Poundland', 'Screwfix', 'Halfords',
+      'Poundland', 'Screwfix', 'Halfords', 'B&Q', 'Specsavers', 'Timpson', 'WHSmith',
     ],
-    money: ['HSBC', 'Barclays', 'Lloyds', 'NatWest', 'RBS', 'Nationwide'],
-    travel: ['British Airways', 'Virgin', 'National Express', 'Premier Inn', 'Travelodge'],
+    money: [
+      'HSBC', 'Barclays', 'Lloyds', 'NatWest', 'RBS', 'Nationwide', 'Aviva', 'Admiral',
+      'Compare the Market',
+    ],
+    travel: [
+      'British Airways', 'Virgin', 'National Express', 'Premier Inn', 'Travelodge', 'easyJet',
+      'National Rail',
+    ],
     media: ['BBC', 'Radio Times', 'Auto Trader'],
-    home: ['Fairy Liquid', 'Ronseal', 'Dulux', 'Andrex'],
+    home: ['Fairy Liquid', 'Ronseal', 'Dulux', 'Andrex', 'British Gas', 'Thames Water', 'Blu Tack'],
+    business: ['Capita', 'Rightmove'],
+    delivery: ['Royal Mail', 'Evri', 'Eddie Stobart', 'Deliveroo'],
   },
 
   au: {
@@ -56,13 +104,15 @@ const BRANDS_BY_REGION = {
     ],
     shops: [
       'Kmart', 'Cotton On', 'David Jones', 'Myer', 'JB Hi-Fi', 'Harvey Norman', 'The Good Guys',
-      'Bunnings Warehouse', 'Big W', 'Grace Bros', "Crazy Clark's", 'Franklins', 'Dick Smith',
-      'Go-Lo', 'Redbubble', 'Catch.com.au', 'Gumtree',
+      'Bunnings Warehouse', 'Big W', 'Grace Bros', "Crazy Clark's", 'Franklins', 'Dick Smith', 'Go-Lo',
+      'Redbubble', 'Catch.com.au', 'Gumtree', 'Officeworks', 'Coles',
     ],
-    tech: ['Canva', 'Atlassian', 'SafetyCulture', 'Envato', 'Culture Amp', 'Whirlpool'],
-    money: ['Afterpay', 'Zip Co', 'Airwallex', 'Finder'],
+    tech: ['Canva', 'Atlassian', 'SafetyCulture', 'Envato', 'Culture Amp', 'Whirlpool', 'Telstra', 'Optus'],
+    money: ['Afterpay', 'Zip Co', 'Airwallex', 'Finder', 'Westpac', 'NRMA'],
     travel: ['Wotif', 'Qantas', 'Jetstar', 'CarsGuide', 'Carsales'],
     home: ['Airtasker', 'Hipages', 'Domain', 'REA Group', 'Seek'],
+    business: ['MYOB', 'Xero'],
+    delivery: ['Australia Post', 'Toll'],
   },
 
   // Gone, mostly gone, or living on in a way nobody asked for.
