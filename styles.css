@@ -931,6 +931,13 @@ dialog::backdrop {
 
   .actions #another {
     flex: 1;
-    padding: 0 6px; /* leaves room for the words on the smallest phones */
+    padding: 0;
+  }
+}
+
+/* The smallest phones: keep "Send me another" on one line. */
+@media (max-width: 340px) {
+  .actions button {
+    font-size: 15px;
   }
 }
