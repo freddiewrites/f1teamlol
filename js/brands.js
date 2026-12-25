@@ -115,6 +115,52 @@ const BRANDS_BY_REGION = {
     delivery: ['Australia Post', 'Toll'],
   },
 
+  de: {
+    food: [
+      'Ritter Sport', 'Dr. Oetker', 'Jägermeister', 'Katjes', 'Capri-Sun', 'Bahlsen', "Werther's Original",
+      'Knoppers', 'Toffifee', 'Fritz-Kola', 'Vapiano', 'Nordsee', 'Paulaner', 'Krombacher',
+    ],
+    shops: [
+      'Rewe', 'Edeka', 'Kaufland', 'Rossmann', 'MediaMarkt', 'Zalando', 'Tchibo', 'Deichmann', 'Hornbach',
+      'Obi', 'Puma', 'Jack Wolfskin',
+    ],
+    toys: ['Playmobil', 'Ravensburger', 'Steiff', 'Faber-Castell', 'Stabilo'],
+    tech: ['Siemens', 'Deutsche Telekom', 'Infineon', 'Fritz!Box', 'Sennheiser', 'Leica'],
+    money: ['Commerzbank', 'Sparkasse', 'Volksbank', 'N26', 'Trade Republic', 'Schufa', 'Munich Re'],
+    travel: ['Deutsche Bahn', 'TUI', 'Sixt', 'Condor', 'Eurowings', 'ADAC'],
+    media: ['Der Spiegel', 'ZDF', 'Tagesschau'],
+    home: [
+      'Miele', 'Braun', 'Persil', 'Vileda', 'Tesa', 'Vorwerk', 'Villeroy & Boch', 'Vaillant', 'Stihl',
+      'Hansgrohe',
+    ],
+    business: ['TÜV', 'TeamViewer', 'Personio', 'DATEV'],
+    delivery: ['Deutsche Post', 'Hermes', 'DB Schenker', 'Lieferando'],
+  },
+
+  jp: {
+    food: [
+      'Yakult', 'Pocari Sweat', 'Calpis', 'Cup Noodle', 'Pocky', 'Hi-Chew', 'Kewpie', 'Ajinomoto', 'Calbee',
+      'Ito En', 'Suntory', 'Asahi', 'Yoshinoya', 'MOS Burger', 'CoCo Ichibanya',
+    ],
+    shops: [
+      'Muji', 'Don Quijote', 'Daiso', 'Lawson', 'FamilyMart', 'Takashimaya', 'Bic Camera',
+      'Yodobashi Camera', 'Nitori', 'Asics', 'Onitsuka Tiger',
+    ],
+    tech: [
+      'Toshiba', 'Fujitsu', 'Hitachi', 'Sharp', 'Fujifilm', 'Nikon', 'Olympus', 'Brother', 'Kyocera', 'Ricoh',
+      'Konica Minolta', 'Seiko', 'Citizen',
+    ],
+    media: [
+      'Sega', 'Bandai Namco', 'Capcom', 'Konami', 'Square Enix', 'Tamagotchi', 'Hello Kitty',
+      'Studio Ghibli', 'NHK',
+    ],
+    money: ['Nomura', 'SoftBank', 'JCB', 'Mizuho', 'Rakuten', 'PayPay'],
+    travel: ['Japan Airlines', 'All Nippon Airways', 'Toyoko Inn', 'Kawasaki', 'Suzuki', 'Yamaha', 'Kubota'],
+    home: ['TOTO', 'Zojirushi', 'Makita', 'YKK', 'Daikin', 'Shiseido', 'Pentel', 'Tombow'],
+    business: ['Dentsu', 'Itochu', 'Mitsubishi Electric', 'NTT Docomo'],
+    delivery: ['Japan Post', 'Yamato Transport', 'Nippon Express'],
+  },
+
   // Gone, mostly gone, or living on in a way nobody asked for.
   dotcom: {
     search: ['AltaVista', 'Lycos', 'Ask Jeeves', 'Excite', 'Yahoo!'],
@@ -123,6 +169,21 @@ const BRANDS_BY_REGION = {
     websites: ['GeoCities', 'Angelfire', 'Tripod', 'Webshots', 'Flickr', 'Delicious'],
     software: ['Netscape', 'RealPlayer', 'Napster', 'Winamp', 'LimeWire'],
     shops: ['Pets.com', 'E*TRADE', 'Boo.com', 'Webvan'],
+  },
+
+  // Every one of these went bankrupt, collapsed or was put into administration.
+  // A few names were bought and brought back, which is very F1.
+  bust: {
+    food: ['Parmalat', "Jamie's Italian", 'Little Chef', 'Planet Hollywood', "Bennigan's", "Chi-Chi's"],
+    shops: [
+      'Blockbuster', 'Woolworths', 'Toys “R” Us', 'BHS', 'Comet', 'Maplin', 'MFI', 'Tie Rack', 'JJB Sports',
+      'Phones 4u', 'Circuit City', 'Borders', 'Tower Records', 'Wilko',
+    ],
+    tech: ['Commodore', 'Polaroid', 'Nortel', 'Jawbone', 'Pebble'],
+    media: ['MoviePass', 'Gawker', 'Setanta Sports', 'ITV Digital'],
+    money: ['FTX', 'Lehman Brothers', 'Northern Rock', 'Washington Mutual', 'Barings Bank', 'Wirecard', 'Mt. Gox'],
+    travel: ['Pan Am', 'Thomas Cook', 'Monarch Airlines', 'Flybe', 'Swissair', 'DeLorean', 'MG Rover'],
+    business: ['Enron', 'WorldCom', 'Carillion'],
   },
 
   // San Francisco counts. So do the ones that ended in court.
@@ -157,6 +218,15 @@ const BRANDS_BY_REGION = {
 
 // Each brand is listed once above. Any that belong to a second or third region go here too.
 const ALSO_FROM = {
+  de: [
+    'Haribo', 'Adidas', 'Lidl', 'Aldi', 'Birkenstock', 'Deutsche Bank', 'Allianz', 'Lufthansa', 'Trivago',
+    'FlixBus', 'Bosch', 'Nivea', 'Kärcher', 'SAP', 'DHL',
+  ],
+  jp: ['Kikkoman', 'Sony', 'Nintendo', 'Canon', 'Epson', 'Panasonic', 'Casio', 'Uniqlo', '7-Eleven'],
+  bust: [
+    'Pets.com', 'Boo.com', 'Webvan', 'Napster', 'Excite', 'RadioShack', 'Bed Bath & Beyond', 'Dick Smith',
+    'Silicon Valley Bank', 'WeWork',
+  ],
   valley: [
     'Google', 'Apple', 'GitHub', 'Dropbox', 'Facebook', 'Instagram', 'WhatsApp', 'LinkedIn', 'Pinterest',
     'Reddit', 'Strava', 'Netflix', 'YouTube', 'Wikipedia', 'eBay', 'PayPal', 'Visa', 'Airbnb', 'Uber',

@@ -8,10 +8,10 @@
 import { BRANDS, BRANDS_BY_ID, slugify } from './brands.js';
 
 export const MAX_SPONSORS = 6;
-export const REGIONS = ['all', 'us', 'uk', 'au', 'valley', 'yc', 'dotcom'];
+export const REGIONS = ['all', 'us', 'uk', 'au', 'de', 'jp', 'valley', 'yc', 'dotcom', 'bust'];
 
 // These are themes more than places, so they never get a global sponsor mixed in.
-const THEMES = ['valley', 'yc', 'dotcom'];
+const THEMES = ['valley', 'yc', 'dotcom', 'bust'];
 
 // Every name starts with "Scuderia", ends with "Racing" or "F1 Team", or does both.
 // Sponsors always sit together in between. A higher weight comes up more often.
