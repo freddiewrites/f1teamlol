@@ -120,7 +120,22 @@ test('every sponsor appears exactly once in the name', () => {
 });
 
 test('a share link brings back the same team', () => {
-  for (const team of manyTeams({ count: 4 })) assert.deepEqual(teamFromQuery(teamToQuery(team)), team);
+  for (const region of REGIONS) {
+    for (const team of manyTeams({ region, count: 4 }, 60)) assert.deepEqual(teamFromQuery(teamToQuery(team)), team);
+  }
+});
+
+test('the commentator line uses the units for the region', () => {
+  const expected = {
+    all: /320 km\/h.* meters/, us: /200 mph.* feet/, uk: /200 mph.* yards/, au: /320 km\/h.* meters/, dotcom: /200 mph.* feet/,
+  };
+  for (const region of REGIONS) assert.match(writeRelease(generateTeam({ region })).paragraphs.at(-1), expected[region]);
+});
+
+test('links with a missing or unknown region still work', () => {
+  for (const end of ['', '&region=mars', '&region=constructor']) {
+    assert.equal(teamFromQuery(`?team=greggs&style=racing${end}`).region, 'all');
+  }
 });
 
 test('a link brings back the note, and ignores one that does not exist', () => {

@@ -2,7 +2,7 @@
 // which is what makes it easy to test (see tests/generator.test.js).
 //
 // A team is a small object:
-//   { brands: ['greggs', 'hsbc'], style: 'f1-team' }
+//   { brands: ['greggs', 'hsbc'], style: 'f1-team', region: 'uk' }
 // Everything else (the name, the email, the share link) is worked out from it.
 
 import { BRANDS, BRANDS_BY_ID } from './brands.js';
@@ -80,7 +80,7 @@ export function generateTeam({
     brands[i] ??= pickBrand({ region, used: brands.filter(Boolean), recent, random });
   }
 
-  return { brands, style: pickStyle(random) };
+  return { brands, style: pickStyle(random), region };
 }
 
 /** Adds or removes one sponsor and leaves everything else alone. Held sponsors go last. */
@@ -106,7 +106,8 @@ export const teamName = (team) => nameParts(team).map((part) => part.text).join(
 
 /** Turns a team into the end of a web address, so a link brings back the same team. */
 export function teamToQuery(team) {
-  return `?team=${team.brands.join('.')}&style=${team.style}`;
+  const region = team.region === 'all' ? '' : `&region=${team.region}`;
+  return `?team=${team.brands.join('.')}&style=${team.style}${region}`;
 }
 
 /** The reverse of teamToQuery. Returns null if the link is broken or a brand has been removed. */
@@ -114,11 +115,12 @@ export function teamFromQuery(query) {
   const params = new URLSearchParams(query);
   const brands = (params.get('team') ?? '').split('.');
   const style = params.get('style');
+  const region = REGIONS.find((name) => name === params.get('region')) ?? 'all';
 
   const valid =
     brands.length <= MAX_SPONSORS &&
     new Set(brands).size === brands.length &&
     brands.every((id) => BRANDS_BY_ID.has(id)) &&
     Object.hasOwn(STYLES, style ?? '');
-  return valid ? { brands, style } : null;
+  return valid ? { brands, style, region } : null;
 }

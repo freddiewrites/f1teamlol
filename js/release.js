@@ -71,7 +71,13 @@ export const NOTES = [
 const COLORS = ['#c4121f', '#1c4f9c', '#0b6b47', '#6b3fa0', '#a34700', '#0f6674', '#a3195b', '#4a5568'];
 
 const LETTERS_PER_SECOND = 14; // a brisk commentator
-const METERS_PER_SECOND = 89.4; // 200 mph
+
+// The commentator line uses the units people know in each region. "covers" is how far a car
+// goes in one second at that speed.
+const METRIC = { speed: '320 km/h', covers: 88.9, distance: 'meters' };
+const FEET = { speed: '200 mph', covers: 293.3, distance: 'feet' };
+const YARDS = { speed: '200 mph', covers: 97.8, distance: 'yards' };
+const UNITS = { all: METRIC, us: FEET, uk: YARDS, au: METRIC, dotcom: FEET };
 
 /** Roughly how long some text takes to say, in seconds. */
 const secondsToSay = (text) => text.length / LETTERS_PER_SECOND;
@@ -95,7 +101,8 @@ export function writeRelease(team) {
   // A different label each time, so the headline and quotes don't always match up in the same pairs.
   const choose = (list, label) => list[numberFrom(label + name) % list.length];
   const seconds = secondsToSay(name);
-  const meters = Math.round((seconds * METERS_PER_SECOND) / 10) * 10;
+  const { speed, covers, distance } = UNITS[team.region];
+  const howFar = Math.round((seconds * covers) / 10) * 10;
 
   const code = initials(team);
 
@@ -112,7 +119,7 @@ export function writeRelease(team) {
       `The racing team you knew by a shorter name will compete as ${name} ${choose(INTROS, 'intro')}.`,
       choose(PRINCIPAL, 'principal'),
       choose(DRIVER, 'driver'),
-      `The name takes a commentator about ${seconds.toFixed(1)} seconds to say. In that time, a car at 200 mph covers about ${meters} meters.`,
+      `The name takes a commentator about ${seconds.toFixed(1)} seconds to say. In that time, a car at ${speed} covers about ${howFar} ${distance}.`,
     ],
   };
 }

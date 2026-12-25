@@ -371,6 +371,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
 // --- Start ---
 
 const first = teamFromQuery(location.search) ?? generateTeam(options());
+$('region').value = first.region;
 state.recent = first.brands;
 state.inbox = junkMail(4, 23);
 receive(first, noteFromQuery(location.search));
