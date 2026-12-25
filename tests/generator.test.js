@@ -1,0 +1,166 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { BRANDS, BRANDS_BY_ID } from '../js/brands.js';
+import {
+  generateTeam, MAX_SPONSORS, nameParts, REGIONS, resizeTeam, STYLES, teamFromQuery, teamName, teamToQuery,
+} from '../js/generator.js';
+import { NOTES, noteFromQuery, releaseAsText, writeRelease } from '../js/release.js';
+import { keystrokes, LONGEST_TYPING } from '../js/typing.js';
+
+// Same "random" numbers every run, so a failure can be repeated.
+function seededRandom(seed) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+}
+
+function manyTeams(options, runs = 300) {
+  const random = seededRandom(42);
+  return Array.from({ length: runs }, () => generateTeam({ ...options, random }));
+}
+
+test('no brand is listed twice', () => {
+  const ids = BRANDS.map((brand) => brand.id);
+  const repeated = ids.filter((id, i) => ids.indexOf(id) !== i);
+  assert.deepEqual(repeated, []);
+});
+
+test('every region and length gives the right number of different sponsors', () => {
+  for (const region of REGIONS) {
+    for (let count = 1; count <= MAX_SPONSORS; count++) {
+      for (const team of manyTeams({ region, count }, 100)) {
+        assert.equal(team.brands.length, count);
+        assert.equal(new Set(team.brands).size, count);
+      }
+    }
+  }
+});
+
+test('a country only uses its own brands and global ones', () => {
+  for (const team of manyTeams({ region: 'uk' })) {
+    for (const id of team.brands) assert.ok(['uk', 'global'].includes(BRANDS_BY_ID.get(id).region));
+  }
+});
+
+test('sponsors in a name come from different categories', () => {
+  for (const region of REGIONS) {
+    for (const team of manyTeams({ region, count: 3 })) {
+      const categories = team.brands.map((id) => BRANDS_BY_ID.get(id).category);
+      assert.equal(new Set(categories).size, 3);
+    }
+  }
+});
+
+test('recently used sponsors are avoided', () => {
+  const recent = ['greggs', 'tesco', 'hsbc'];
+  for (const team of manyTeams({ region: 'uk', recent })) {
+    assert.ok(!team.brands.some((id) => recent.includes(id)));
+  }
+});
+
+test('kept sponsors stay in place', () => {
+  for (const team of manyTeams({ count: 4, keep: { 2: 'greggs' } })) {
+    assert.equal(team.brands[2], 'greggs');
+  }
+});
+
+test('kept sponsors survive a shorter name', () => {
+  for (const team of manyTeams({ count: 1, keep: { 0: 'tesco', 5: 'greggs' } }, 20)) {
+    assert.deepEqual(team.brands, ['tesco', 'greggs']);
+  }
+});
+
+test('names follow the pattern of their style', () => {
+  const name = (style) => teamName({ brands: ['greggs', 'hsbc', 'nandos'], style });
+  assert.equal(name('f1-team'), 'Greggs HSBC Nando’s F1 Team');
+  assert.equal(name('racing'), 'Greggs HSBC Nando’s Racing');
+  assert.equal(name('scuderia'), 'Scuderia Greggs HSBC Nando’s');
+  assert.equal(name('scuderia-racing'), 'Scuderia Greggs HSBC Nando’s Racing');
+  assert.equal(name('scuderia-f1-team'), 'Scuderia Greggs HSBC Nando’s F1 Team');
+  assert.equal(name('racing-f1-team'), 'Greggs HSBC Nando’s Racing F1 Team');
+});
+
+test('team words only go at the start or end, never between sponsors', () => {
+  const seen = new Set();
+  for (const team of manyTeams({ count: 4 })) {
+    seen.add(team.style);
+    const kinds = nameParts(team).map((part) => part.type).join(' ');
+    assert.match(kinds, /^(word )?sponsor sponsor sponsor sponsor( word)?$/);
+    assert.match(teamName(team), /^Scuderia | Racing$| F1 Team$/);
+  }
+  assert.equal(seen.size, Object.keys(STYLES).length);
+});
+
+test('adding a sponsor keeps the others, and removing one spares held sponsors', () => {
+  const team = { brands: ['greggs', 'hsbc', 'nandos'], style: 'racing' };
+  const bigger = resizeTeam(team, 1);
+  assert.deepEqual(bigger.brands.slice(0, 3), team.brands);
+  assert.equal(new Set(bigger.brands).size, 4);
+  assert.equal(bigger.style, 'racing');
+  assert.deepEqual(resizeTeam(team, -1, { held: ['nandos'] }).brands, ['greggs', 'nandos']);
+  assert.deepEqual(resizeTeam(team, -1, { held: team.brands }).brands, ['greggs', 'hsbc']);
+});
+
+test('the same team always gets the same email', () => {
+  for (const region of REGIONS) {
+    for (const team of manyTeams({ region, count: 6 }, 50)) {
+      const release = writeRelease(team);
+      assert.deepEqual(writeRelease({ ...team }), release);
+      assert.doesNotMatch(releaseAsText(release, 'https://example.com'), /undefined|null|NaN/);
+    }
+  }
+});
+
+test('every sponsor appears exactly once in the name', () => {
+  for (const team of manyTeams({ count: 5 })) {
+    const shown = nameParts(team).filter((part) => part.type === 'sponsor').map((part) => part.id);
+    assert.deepEqual(shown.sort(), [...team.brands].sort());
+  }
+});
+
+test('a share link brings back the same team', () => {
+  for (const region of REGIONS) {
+    for (const team of manyTeams({ region, count: 4 }, 60)) assert.deepEqual(teamFromQuery(teamToQuery(team)), team);
+  }
+});
+
+test('the commentator line uses the units for the region', () => {
+  const expected = {
+    all: /320 km\/h.* meters/, us: /200 mph.* feet/, uk: /200 mph.* yards/, au: /320 km\/h.* meters/, dotcom: /200 mph.* feet/,
+  };
+  for (const region of REGIONS) assert.match(writeRelease(generateTeam({ region })).paragraphs.at(-1), expected[region]);
+});
+
+test('links with a missing or unknown region still work', () => {
+  for (const end of ['', '&region=mars', '&region=constructor']) {
+    assert.equal(teamFromQuery(`?team=greggs&style=racing${end}`).region, 'all');
+  }
+});
+
+test('a link brings back the note, and ignores one that does not exist', () => {
+  NOTES.forEach((note, i) => assert.equal(noteFromQuery(`?team=greggs&style=racing&note=${i}`), note));
+  for (const query of ['', '?note=', '?note=99', '?note=length', '?note=hello']) assert.equal(noteFromQuery(query), '');
+});
+
+test('broken share links are ignored', () => {
+  for (const query of [
+    '', '?team=', '?team=not-a-brand&style=racing', '?team=greggs&style=nope', '?team=greggs&style=constructor',
+    '?team=greggs', '?team=greggs.greggs&style=racing',
+  ]) assert.equal(teamFromQuery(query), null, query);
+});
+
+test('typing changes only the words that are different, and ends on the new name', () => {
+  const from = ['Scuderia', 'Greggs', 'HSBC', 'Racing'];
+  const to = ['', 'Greggs', 'Canva', 'Racing'];
+  const keys = keystrokes(from, to);
+  for (const { words } of keys) assert.deepEqual([words[1], words[3]], ['Greggs', 'Racing']);
+  assert.ok(keys.some(({ words }) => words[0] === '' && words[2] === ''));
+  assert.deepEqual(keys.at(-1).words, to);
+  assert.deepEqual(keystrokes(to, to), []);
+});
+
+test('typing a very long name still finishes quickly', () => {
+  const long = Array(6).fill('National Geographic');
+  assert.ok(keystrokes(long, long.map((word) => `${word}!`.replace('N', 'n'))).at(-1).time <= LONGEST_TYPING + 1);
+});

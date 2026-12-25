@@ -1,0 +1,40 @@
+// Works out the retyping effect, one key press at a time.
+//
+// It only does the planning: which letters are showing, and when. js/app.js puts them on the page.
+
+const RUB_OUT = 22; // milliseconds per letter
+const TYPE = 48;
+const PAUSE = 180; // between rubbing out and typing
+export const LONGEST_TYPING = 2000; // long names speed up so nobody has to wait
+
+/**
+ * Both names are lists of words with matching positions, such as
+ * ['Scuderia', 'Greggs', 'HSBC', 'Racing']. An empty string means nothing goes there.
+ * Returns a list of { words, at, time }: what to show, which word the cursor is in, and when.
+ */
+export function keystrokes(from, to) {
+  const changing = from.map((_, i) => i).filter((i) => from[i] !== to[i]);
+  const words = [...from];
+  const keys = [];
+  let time = 0;
+  const press = (at, text, wait) => {
+    words[at] = text;
+    time += wait;
+    keys.push({ words: [...words], at, time });
+  };
+
+  // Rub out from the end, as you would with the delete key.
+  for (const i of changing.toReversed()) {
+    while (words[i]) press(i, words[i].slice(0, -1), RUB_OUT);
+  }
+  time += PAUSE;
+  for (const i of changing) {
+    for (let length = 1; length <= to[i].length; length++) {
+      // Slightly uneven gaps feel more like a person typing.
+      press(i, to[i].slice(0, length), TYPE + ((length * 29 + i * 17) % 21) - 10);
+    }
+  }
+
+  const speedUp = Math.min(1, LONGEST_TYPING / time);
+  return keys.map((key) => ({ ...key, time: key.time * speedUp }));
+}

@@ -1,105 +1,908 @@
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* light-dark(a, b) uses the first color in light mode and the second in dark mode.
+   The site follows whichever one your device is set to. */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #17181b);
+  --side: light-dark(#f5f6f8, #1f2125);
+  --ink: light-dark(#1b1d21, #eceef1);
+  --quiet: light-dark(#5f636d, #a0a5b0);
+  --line: light-dark(#e3e5e9, #33363c);
+  --edge: light-dark(#8b909a, #7b808b);
+  --accent: light-dark(#c4121f, #f0525c);
+  --accent-ink: light-dark(#ffffff, #17181b);
+  --mark: light-dark(#fff0a8, #5b4d0b);
+  --mark-ink: light-dark(#1b1d21, #fff3b8);
+  --warning: light-dark(#fdf3d7, #37301a);
+  --gutter: clamp(18px, 4.4vw, 60px);
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
 body {
-    font-family: 'Helvetica', 'Arial', 'Noto Sans', sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    height: 100vh;
-    margin: 0;
-    background-color: #282c35; /* Dark background color */
-    color: #ffffff; /* Light text color */
+  display: grid;
+  grid-template: auto 1fr / 350px minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 "Inter", system-ui, sans-serif;
 }
 
-.container {
-    text-align: center;
-    margin-left: 20px; /* Add padding to the container */
-    margin-right: 20px; /* Add padding to the container */
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
 }
 
-label {
-    margin-top: 10px;
-    display: block;
-    font-size: 18px;
+[hidden] {
+  display: none !important;
 }
 
-/* Add styles for the alert */
-.alert {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    display: none;
-    padding: 10px;
-    font-size: 16px;
-    background-color: #4CAF50; /* Green color for the alert */
-    color: #fff;
-    border-radius: 5px;
-    transition: top 0.5s ease-in-out; /* Smooth transition for top property */
+b {
+  font-weight: 600;
 }
 
-/* Default link styles */
 a {
-    color: #f0f0f0; /* Not quite white */
-    text-decoration: underline;
-    transition: color 0.3s; /* Smooth transition for color change */
+  color: inherit;
 }
 
-/* Hover state */
-a:hover {
-    color: #ffffff; /* Full white on hover */
+button,
+select {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  background: transparent;
+  color: inherit;
+  font: 500 15px/1.3 "Inter", system-ui, sans-serif;
+  cursor: pointer;
 }
 
-/* Clicked state */
-a:active {
-    color: #ffffff; /* Full white on click */
+/* Draw our own arrow, because the built-in one sits too close to the edge. */
+select {
+  appearance: none;
+  padding-right: 38px;
+  background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 21px center / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, currentColor 50%) right 15px center / 6px 6px no-repeat;
 }
 
-select,
-button {
-    margin-top: 10px;
-    padding: 15px 30px;
-    font-size: 18px;
-    cursor: pointer;
-    background-color: #d91e18; /* Red background color */
-    color: #ffffff; /* Button text color */
-    border: none;
-    border-radius: 5px;
-    box-sizing: border-box; /* Include padding and border in element's total width and height */
-
-    /* Override browser-specific styling */
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
+select option {
+  background: var(--paper);
+  color: var(--ink);
 }
 
-select::-ms-expand {
-    display: none; /* Hide the arrow on Internet Explorer and Microsoft Edge */
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
-select:hover,
-button:hover {
-    background-color: #a61711; /* Darker red on hover */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-#disclaimer {
-    margin-top: 20px;
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Top bar */
+
+header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 53px;
+  padding: 4px var(--gutter) 4px 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+header p {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+header button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  color: var(--quiet);
+}
+
+#inbox-button {
+  display: none;
+}
+
+/* Inbox */
+
+#inbox {
+  border-right: 1px solid var(--line);
+  background: var(--side);
+}
+
+h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 20px 22px 12px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+#unread {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+#emails {
+  list-style: none;
+}
+
+#emails button {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 13px 22px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+}
+
+#emails b {
+  font-weight: 500;
+}
+
+#emails time,
+#emails span {
+  color: var(--quiet);
+}
+
+#emails time {
+  font-size: 14px;
+}
+
+#emails span {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#emails [aria-current] {
+  background: var(--paper);
+}
+
+#emails .unread b,
+#emails .unread span {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#emails .unread::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* The email */
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(20px, 3.4vw, 40px) var(--gutter) 0;
+}
+
+h1 {
+  max-width: 24em;
+  font-size: clamp(26px, 3.1vw, 40px);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.018em;
+}
+
+/* Wait for the first email before showing anything, so the page doesn't jump as it loads. */
+main:has(#subject:empty) {
+  visibility: hidden;
+}
+
+h1 button {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-decoration: underline dotted 2px;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+
+h1 button[aria-pressed="true"],
+mark {
+  padding: 0 0.16em;
+  margin: 0 -0.04em;
+  border-radius: 5px;
+  background: var(--mark);
+  color: var(--mark-ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  h1 button:hover {
+    text-decoration-style: solid;
+    text-decoration-color: currentColor;
+  }
+}
+
+/* The text cursor while the subject is retyped */
+.cursor {
+  box-shadow: 2px 0 var(--accent);
+}
+
+article {
+  display: grid;
+  gap: 18px;
+  max-width: 680px;
+  transition: opacity 0.15s;
+}
+
+.typing article {
+  opacity: 0.35;
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+#hint {
+  margin-right: auto;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.stepper button {
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  font-size: 20px;
+}
+
+.stepper span {
+  width: 84px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.from {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.from b,
+.from span {
+  display: block;
+}
+
+#recipients,
+#time {
+  color: var(--quiet);
+}
+
+#time {
+  flex: none;
+  align-self: start;
+  margin-left: auto;
+}
+
+#badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+#forwarded {
+  padding: 14px 18px 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--side);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+#note {
+  padding: 4px 0 8px;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+#warning {
+  padding: 11px 16px;
+  border-radius: 8px;
+  background: var(--warning);
+  font-size: 15px;
+}
+
+#story {
+  display: grid;
+  gap: 14px;
+}
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.attachments button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+  padding: 9px 16px;
+  border-color: var(--line);
+  border-radius: 10px;
+  background: var(--side);
+  text-align: left;
+}
+
+.attachments svg {
+  grid-row: span 2;
+  width: 26px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* Solid ear pads, so the lines behind them don't show. */
+.attachments rect {
+  fill: var(--accent);
+}
+
+.attachments span {
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+footer {
+  display: grid;
+  gap: 10px;
+  padding: 18px 0 28px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+footer button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  text-decoration: underline;
+}
+
+/* These two stay at the bottom of the screen. */
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  margin: auto calc(var(--gutter) * -1) 0;
+  padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.actions button {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#another,
+#send {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Boxes that open over the page */
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog {
+  width: min(620px, 100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 0 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(10 11 13 / 0.6);
+}
+
+.box-top {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  background: var(--paper);
+}
+
+.box-top h2 {
+  padding: 0;
+  outline: 0; /* it only takes the focus so that the Close button doesn't start with a ring */
+}
+
+.box-top button {
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* "Forward to a friend" */
+
+#forward-box {
+  width: min(480px, 100% - 24px);
+}
+
+#forward-subject {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--side);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+#notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+  padding: 0;
+  border: 0;
+}
+
+#notes legend {
+  padding: 0 0 10px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+#notes label {
+  position: relative;
+  cursor: pointer;
+}
+
+/* The radio button covers its label but can't be seen, so the label looks like the button. */
+#notes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#notes span {
+  display: block;
+  padding: 10px 15px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+#notes input:checked + span {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: var(--mark-ink);
+}
+
+#notes input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#send {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.other-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  padding-top: 8px;
+}
+
+.other-ways button {
+  padding: 0 8px;
+  border: 0;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* "What is this?" */
+
+#help ul {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+  list-style: none;
+}
+
+#help li {
+  display: grid;
+  grid-template-columns: 178px 40px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+#help li p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* The team name needs a line to itself, so its arrow points up instead. */
+#help .wide {
+  grid-template-columns: auto minmax(0, 1fr);
+  padding-bottom: 6px;
+  row-gap: 8px;
+}
+
+.wide .example {
+  grid-column: 1 / -1;
+}
+
+.example,
+.arrow {
+  flex: none;
+}
+
+.arrow {
+  width: 40px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wide .arrow {
+  margin-left: 104px; /* under the highlighted sponsor */
+  rotate: 50deg;
+}
+
+.sample-name {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+
+.sample-name u {
+  text-decoration: underline dotted 2px var(--edge);
+  text-underline-offset: 0.2em;
+}
+
+.sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sample i {
+  font-size: 20px;
+  font-style: normal;
+}
+
+.arrow-sample::after {
+  content: "";
+  border: 5px solid transparent;
+  border-top: 6px solid;
+  border-bottom: 0;
+}
+
+.main-sample {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.inbox-sample {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#toast {
+  position: fixed;
+  inset: auto 0 92px;
+  z-index: 2;
+  width: fit-content;
+  max-width: calc(100% - 36px);
+  margin: auto;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+  visibility: hidden;
+}
+
+#toast.visible {
+  visibility: visible;
+}
+
+#desktop {
+  display: none;
+}
+
+/* Big screens: the email app sits in a window on a desktop. */
+@media (min-width: 1360px) and (min-height: 760px) {
+  html {
+    display: grid;
+    place-items: center;
+    height: 100vh;
+    overflow: hidden;
+    background: light-dark(#cfd5dd, #0b0c0e);
+  }
+
+  body {
+    position: relative;
+    width: min(1240px, 100vw - 112px);
+    height: min(840px, 100vh - 72px);
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 1px light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.14)),
+      0 30px 80px rgb(0 0 0 / 0.28);
+  }
+
+  header {
+    position: relative;
+    justify-content: space-between;
+    padding: 0 22px;
+    background: var(--side);
+  }
+
+  /* The three window buttons: one dot, plus two copies made with shadows */
+  header::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--edge);
+    box-shadow: 20px 0 var(--edge), 40px 0 var(--edge);
+    opacity: 0.55;
+  }
+
+  header p {
+    position: absolute;
+    inset: 0;
+    width: fit-content;
+    height: fit-content;
+    margin: auto;
+  }
+
+  #inbox,
+  main {
+    overflow-y: auto;
+  }
+
+  #toast {
+    position: absolute;
+  }
+}
+
+/* Wide enough to see the desktop beside the window. */
+@media (min-width: 1600px) and (min-height: 760px) {
+  #desktop {
+    position: fixed;
+    top: 32px;
+    right: 24px;
+    display: grid;
+    gap: 14px;
+    width: 136px;
+  }
+
+  #desktop button {
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  #desktop button:hover {
+    background: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  }
+
+  #desktop svg {
+    display: block;
+    width: 52px;
+    margin: 0 auto 6px;
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 1.6;
+  }
+
+  #desktop .page {
+    fill: var(--paper);
+  }
+
+  #desktop .folder {
+    fill: var(--accent);
+    stroke: none;
+  }
+}
+
+@media (max-width: 860px) {
+  body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  header {
+    padding-left: var(--gutter);
+  }
+
+  #inbox-button {
+    display: block;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  #inbox {
+    display: none;
+    border: 0;
+  }
+
+  .show-inbox #inbox {
+    display: block;
+  }
+
+  .show-inbox main {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  header {
     font-size: 14px;
-    line-height: 1.5; /* Increase line height */
-    max-width: 600px;
-    margin-left: auto;
-    margin-right: auto;
-}
+    line-height: 1.3;
+  }
 
-#copyButton {
-    padding: 15px 30px;
-    font-size: 18px;
-    cursor: pointer;
-    background-color: #61dafb;
-    color: #ffffff;
-    border: none;
-    border-radius: 5px;
-}
+  dialog {
+    padding: 0 18px 18px;
+  }
 
-#copyButton:hover {
-    background-color: #4fa3d1;
+  #help li:not(.wide) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  /* On the smallest phones the note drops below its button. */
+  #help li:not(.wide) p {
+    flex: 1 1 84px;
+  }
+
+  .arrow {
+    width: 26px;
+  }
+
+  .wide .arrow {
+    margin-left: 88px;
+  }
+
+  .sample-name {
+    font-size: 19px;
+  }
+
+  .sample {
+    padding: 0 13px;
+    font-size: 14px;
+  }
+
+  #hint {
+    width: 100%;
+  }
+
+  #region {
+    flex: 1 0 134px;
+    padding-left: 14px;
+  }
+
+  .attachments button {
+    flex: 1 1 40%;
+  }
+
+  .actions button {
+    padding: 0 18px;
+  }
+
+  #another {
+    flex: 1;
+  }
 }
