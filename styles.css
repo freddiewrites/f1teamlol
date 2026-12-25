@@ -231,6 +231,17 @@ h1 {
   letter-spacing: -0.018em;
 }
 
+.no-script {
+  display: grid;
+  gap: 16px;
+  max-width: 680px;
+  padding: 32px var(--gutter);
+}
+
+noscript {
+  grid-column: 1 / -1;
+}
+
 /* Wait for the first email before showing anything, so the page doesn't jump as it loads. */
 main:has(#subject:empty) {
   visibility: hidden;
