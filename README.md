@@ -1,2 +1,40 @@
-# f1teamlol
-A dumb name generator for F1 Teams
+# Random F1 team name generator
+
+Too many sponsors, one racing team. A parody of the sponsor-heavy names in modern Formula 1.
+
+It's plain HTML, CSS and JavaScript. There's nothing to install and no build step, so the files here are the files that go live.
+
+## Run it on your computer
+
+```sh
+npm start
+```
+
+Then open <http://localhost:8000>. Opening `index.html` directly won't work, because browsers only load JavaScript modules from a web server. (`npm start` uses Python 3 to run a small one.)
+
+## Where things are
+
+| File | What it does |
+| --- | --- |
+| `index.html` | The page and its words |
+| `styles.css` | How it looks |
+| `js/brands.js` | Every sponsor. Add or remove brands here |
+| `js/generator.js` | The rules for building a name |
+| `js/car.js` | The car, its colors and where sponsors go on it |
+| `js/image.js` | The picture people can save |
+| `js/app.js` | Connects the buttons to everything above |
+| `tests/` | Checks that the rules still work |
+
+## Check your changes
+
+```sh
+npm test
+```
+
+This needs [Node.js](https://nodejs.org) 22 or later.
+
+Share links store brand names, so removing a brand means old links that include it open a random team instead.
+
+## Credits
+
+Set in [Sofia Sans](https://github.com/lettersoup/Sofia-Sans), used under the SIL Open Font License (`fonts/LICENSE.txt`).

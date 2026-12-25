@@ -1,31 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" href="favicon.png">
-    <link rel="shortcut icon" href="favicon.png">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
-    <title>Random F1 Team Name Generator</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Random F1 team name generator</title>
+  <meta name="description" content="Too many sponsors, one racing team. Generate a ridiculous F1 team name and see it on the car.">
+  <meta name="theme-color" content="#e6331f">
+  <meta property="og:title" content="Random F1 team name generator">
+  <meta property="og:description" content="Too many sponsors, one racing team.">
+  <link rel="icon" href="favicon.png">
+  <link rel="preload" href="fonts/sofia-sans-extra-condensed-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
-    <div class="container">
-        <h1 id="randomName">Click the button to generate a name</h1>
-        <select id="brandSelector" onchange="changeBrandOrigin()">
-            <option value="us">🇺🇸 Brands</option>
-            <option value="uk">🇬🇧 Brands</option>
-            <option value="au">🇦🇺 Brands</option>
-        </select>
-        <button onclick="generateName()">Generate Name</button>
-        <button onclick="share()">Share</button>
+  <main>
+    <section class="stage">
+      <header>
+        <h1>Random F1 team name generator</h1>
+        <p>Tap a sponsor to keep it for the next one.</p>
+      </header>
+      <div class="name-box">
+        <p id="name" aria-live="polite"></p>
+      </div>
+      <div class="track">
+        <svg id="car" viewBox="0 0 1160 342" role="img" aria-label="A race car"></svg>
+      </div>
+    </section>
 
-        <!-- Alert element for displaying messages -->
-        <div id="alert" class="alert"></div>
-        
-        <p id="disclaimer">This random name generator is just a silly thing by <a href="https://freddiewrit.es/">Freddie Harrison</a> (with a lot of help from ChatGPT). I don't own any brand names, it's not endorsed by anyone, and I hope Liberty Media doesn't sue me. If you’re a brand and would prefer not to see your name here, you can email hello@f1team.lol and I’ll remove it.</p>
-    </div>
-    <script src="script.js"></script>
-    <script data-goatcounter="https://f1teamlol.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+    <section class="controls" aria-label="Controls">
+      <div class="actions">
+        <button id="generate" type="button">New team name</button>
+        <button id="back" type="button" disabled>Previous</button>
+        <button id="copy" type="button">Copy name</button>
+        <button id="share" type="button">Share link</button>
+        <button id="save" type="button">Save picture</button>
+      </div>
+      <div class="settings">
+        <div>
+          <label for="sponsors">How many sponsors?</label>
+          <input id="sponsors" type="range" min="1" max="6" value="3" aria-describedby="budget">
+          <p id="budget"></p>
+        </div>
+        <div>
+          <label for="region">Where’s the money from?</label>
+          <select id="region">
+            <option value="all">Anywhere</option>
+            <option value="us">United States</option>
+            <option value="uk">United Kingdom</option>
+            <option value="au">Australia</option>
+            <option value="dotcom">The early internet</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="grid-heading">
+        <h2>The rest of the grid</h2>
+        <button id="reshuffle" type="button">Reshuffle</button>
+      </div>
+      <p>Your rivals this season. Pick one to defect.</p>
+      <ol id="rivals"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>A silly thing by <a href="https://freddiewrit.es/">Freddie Harrison</a>, with a lot of help from AI. I don’t own any of these brand names, nobody here endorses this, and I hope Liberty Media doesn’t sue me. If you’re a brand and you’d rather not be on the car, <a href="https://freddiewrit.es/">get in touch</a> and I’ll take you off.</p>
+    <p>This website is unofficial and is not associated in any way with the Formula 1 companies. F1, FORMULA ONE, FORMULA 1, FIA FORMULA ONE WORLD CHAMPIONSHIP, GRAND PRIX and related marks are trade marks of Formula One Licensing B.V.</p>
+  </footer>
+
+  <div id="toast" role="status"></div>
+
+  <noscript>This one needs JavaScript to come up with names.</noscript>
+  <!-- Visitor counts. The fixed path stops every shared team counting as its own page. -->
+  <script data-goatcounter="https://f1teamlol.goatcounter.com/count"
+    data-goatcounter-settings='{"path": "/"}' async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
