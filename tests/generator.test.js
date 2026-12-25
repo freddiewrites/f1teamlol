@@ -5,7 +5,6 @@ import {
   generateTeam, MAX_SPONSORS, nameParts, nextTeam, REGIONS, STYLES, teamFromQuery, teamName, teamToQuery,
 } from '../js/generator.js';
 import { AVOID_ALONE, AVOID_ANYWHERE, badgeFor, isUnfortunate, shortCode } from '../js/abbreviations.js';
-import { pickVoice } from '../js/radio.js';
 import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from '../js/release.js';
 import { keystrokes, LONGEST_TYPING } from '../js/typing.js';
 
@@ -266,14 +265,4 @@ test('no word on the list can end up in an email, whichever sponsors are first',
     const code = shortCode([name], name);
     assert.ok(!isUnfortunate(code) && !isUnfortunate(badgeFor(code)) && code !== 'F1', `${name}: ${code}`);
   }
-});
-
-test('team radio picks the best British voice, or leaves it to the browser', () => {
-  const voice = (name, lang) => ({ name, lang });
-  const others = [voice('Samantha', 'en-US'), voice('Daniel', 'fr-FR'), voice('Eddy', 'en-GB'), voice('Daniela', 'en-GB')];
-  assert.equal(pickVoice([]), null);
-  assert.equal(pickVoice(others), null);
-  assert.equal(pickVoice([...others, voice('Arthur', 'en-GB'), voice('Daniel (English (UK))', 'en-GB')]).name, 'Daniel (English (UK))');
-  assert.equal(pickVoice([...others, voice('Google UK English Male', 'en-GB')]).name, 'Google UK English Male');
-  assert.equal(pickVoice([voice('George', 'en_GB')]).name, 'George');
 });
