@@ -225,6 +225,11 @@ h1 {
   letter-spacing: -0.018em;
 }
 
+/* Wait for the first email before showing anything, so the page doesn't jump as it loads. */
+main:has(#subject:empty) {
+  visibility: hidden;
+}
+
 h1 button {
   display: inline;
   min-height: 0;
