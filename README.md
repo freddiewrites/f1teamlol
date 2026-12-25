@@ -37,6 +37,8 @@ npm test
 
 This needs [Node.js](https://nodejs.org) 22 or later.
 
+GitHub also runs these on every pull request that isn't a draft. The steps are in `.github/workflows/tests.yml`.
+
 ## How share links work
 
 A link reads like the team's name, such as `?scuderia-greggs-hsbc-racing`. It can end with `&region=uk` for the chosen locale and `&note=4` for the note a friend sent with it.
