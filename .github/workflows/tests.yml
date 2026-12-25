@@ -1,0 +1,25 @@
+# Runs the tests on GitHub when a pull request is ready, and again if it changes after that.
+# The result shows up on the pull request as a green check or a red cross.
+name: Tests
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review] # "synchronize" means new commits
+
+# The tests only need to read the code, so don't allow anything else.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: npm test
+    if: ${{ !github.event.pull_request.draft }} # skip drafts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false # there are no packages to cache
+      - run: npm test
