@@ -39,8 +39,10 @@ test('every region and length gives the right number of different sponsors', () 
 });
 
 test('a country only uses its own brands and global ones', () => {
-  for (const team of manyTeams({ region: 'uk' })) {
-    for (const id of team.brands) assert.ok(BRANDS_BY_ID.get(id).regions.some((region) => ['uk', 'global'].includes(region)));
+  for (const country of ['us', 'uk', 'au', 'de', 'jp']) {
+    for (const team of manyTeams({ region: country })) {
+      for (const id of team.brands) assert.ok(BRANDS_BY_ID.get(id).regions.some((region) => [country, 'global'].includes(region)));
+    }
   }
 });
 
@@ -178,7 +180,8 @@ test('forwarding picks a different note each time, and never a retired one', () 
 test('the commentator line uses the units for the region', () => {
   const expected = {
     all: /320 km\/h.* meters/, us: /200 mph.* feet/, uk: /200 mph.* yards/, au: /320 km\/h.* meters/, valley: /200 mph.* feet/,
-    yc: /200 mph.* feet/, dotcom: /200 mph.* feet/,
+    yc: /200 mph.* feet/, dotcom: /200 mph.* feet/, de: /320 km\/h.* meters/, jp: /320 km\/h.* meters/,
+    bust: /320 km\/h.* meters/,
   };
   for (const region of REGIONS) assert.match(writeRelease(generateTeam({ region })).paragraphs.at(-1), expected[region]);
 });
@@ -217,8 +220,8 @@ test('typing a very long name still finishes quickly', () => {
   assert.ok(keystrokes(long, long.map((word) => `${word}!`.replace('N', 'n'))).at(-1).time <= LONGEST_TYPING + 1);
 });
 
-test('Silicon Valley, Y Combinator and dot-com names only use sponsors from that list', () => {
-  for (const region of ['valley', 'yc', 'dotcom']) {
+test('Silicon Valley, Y Combinator, dot-com and gone bust names only use sponsors from that list', () => {
+  for (const region of ['valley', 'yc', 'dotcom', 'bust']) {
     for (const team of manyTeams({ region, count: 4 })) {
       for (const id of team.brands) assert.ok(BRANDS_BY_ID.get(id).regions.includes(region), `${id} in ${region}`);
     }

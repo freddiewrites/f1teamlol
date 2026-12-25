@@ -81,7 +81,9 @@ const LETTERS_PER_SECOND = 14; // a brisk commentator
 const METRIC = { speed: '320 km/h', covers: 88.9, distance: 'meters' };
 const FEET = { speed: '200 mph', covers: 293.3, distance: 'feet' };
 const YARDS = { speed: '200 mph', covers: 97.8, distance: 'yards' };
-const UNITS = { all: METRIC, us: FEET, uk: YARDS, au: METRIC, valley: FEET, yc: FEET, dotcom: FEET };
+const UNITS = {
+  all: METRIC, us: FEET, uk: YARDS, au: METRIC, de: METRIC, jp: METRIC, valley: FEET, yc: FEET, dotcom: FEET, bust: METRIC,
+};
 
 /** Roughly how long some text takes to say, in seconds. */
 const secondsToSay = (text) => text.length / LETTERS_PER_SECOND;
