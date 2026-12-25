@@ -579,6 +579,25 @@ dialog::backdrop {
   font-weight: 500;
 }
 
+/* "Suggest a sponsor" is a whole row you can press. */
+button.setting {
+  width: 100%;
+  min-height: 68px;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  font-size: 16px;
+}
+
+button.setting svg {
+  width: 8px;
+  margin-right: 14px;
+  fill: none;
+  stroke: var(--quiet);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .setting .stepper,
 .setting select {
   width: 176px;
