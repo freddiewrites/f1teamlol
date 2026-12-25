@@ -48,6 +48,12 @@
     </div>
 
     <article>
+      <div id="forwarded" hidden>
+        <p>Somebody you know forwarded this to you:</p>
+        <p id="note"></p>
+        <p>Think you can find a worse one? Press “Send me another”, then forward it back.</p>
+      </div>
+
       <div class="from">
         <span id="badge" aria-hidden="true"></span>
         <p><b id="sender"></b><span id="recipients"></span></p>
@@ -59,9 +65,7 @@
       <p>Kind regards,<br>The communications team</p>
 
       <div class="attachments">
-        <button id="picture" type="button"><b>announcement.png</b> <span>Save picture</span></button>
         <button id="radio" type="button"><b>Team radio</b> <span>Play message</span></button>
-        <button id="copy" type="button"><b>Plain text</b> <span>Copy email</span></button>
       </div>
 
       <footer>
@@ -77,11 +81,27 @@
     </div>
   </main>
 
+  <dialog id="forward-box" aria-labelledby="forward-title">
+    <div class="box-top">
+      <h2 id="forward-title" tabindex="-1" autofocus>Forward to a friend</h2>
+      <button class="close" type="button">Close</button>
+    </div>
+    <p id="forward-subject"></p>
+    <fieldset id="notes">
+      <legend>Add a note</legend>
+    </fieldset>
+    <button id="send" type="button">Send it</button>
+    <div class="other-ways">
+      <button id="picture" type="button">Save as a picture</button>
+      <button id="copy" type="button">Copy the full email</button>
+    </div>
+  </dialog>
+
   <!-- The controls in here are pictures of the real ones, so everything fits on a phone. -->
   <dialog id="help" aria-labelledby="help-title">
-    <div class="help-top">
+    <div class="box-top">
       <h2 id="help-title" tabindex="-1" autofocus>What is this?</h2>
-      <button id="help-close" type="button">Close</button>
+      <button class="close" type="button">Close</button>
     </div>
     <p>F1 teams keep adding sponsors to their names. This site makes up even sillier ones and announces them by email. It’s a parody, and none of these teams are real.</p>
     <ul>

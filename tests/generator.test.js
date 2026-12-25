@@ -4,7 +4,7 @@ import { BRANDS, BRANDS_BY_ID } from '../js/brands.js';
 import {
   generateTeam, MAX_SPONSORS, nameParts, REGIONS, resizeTeam, STYLES, teamFromQuery, teamName, teamToQuery,
 } from '../js/generator.js';
-import { releaseAsText, writeRelease } from '../js/release.js';
+import { NOTES, noteFromQuery, releaseAsText, writeRelease } from '../js/release.js';
 import { keystrokes, LONGEST_TYPING } from '../js/typing.js';
 
 // Same "random" numbers every run, so a failure can be repeated.
@@ -121,6 +121,11 @@ test('every sponsor appears exactly once in the name', () => {
 
 test('a share link brings back the same team', () => {
   for (const team of manyTeams({ count: 4 })) assert.deepEqual(teamFromQuery(teamToQuery(team)), team);
+});
+
+test('a link brings back the note, and ignores one that does not exist', () => {
+  NOTES.forEach((note, i) => assert.equal(noteFromQuery(`?team=greggs&style=racing&note=${i}`), note));
+  for (const query of ['', '?note=', '?note=99', '?note=length', '?note=hello']) assert.equal(noteFromQuery(query), '');
 });
 
 test('broken share links are ignored', () => {

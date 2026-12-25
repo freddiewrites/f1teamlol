@@ -3,7 +3,7 @@
 import { generateTeam, MAX_SPONSORS, nameParts, resizeTeam, STYLES, teamFromQuery, teamName, teamToQuery } from './generator.js';
 import { BRANDS_BY_ID } from './brands.js';
 import { releaseImage } from './image.js';
-import { releaseAsText, writeRelease } from './release.js';
+import { NOTES, noteFromQuery, releaseAsText, writeRelease } from './release.js';
 import { keystrokes } from './typing.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,7 +12,7 @@ const INBOX_LIMIT = 40;
 
 // Everything the page needs to remember. Change this, then call render().
 const state = {
-  inbox: [], // every email, newest first: { team, release, time, read }
+  inbox: [], // every email, newest first: { team, release, time, read, note }
   open: null, // the email you're reading
   held: new Set(), // ids of the sponsors you're keeping
   recent: [], // brand ids used lately, so they don't come straight back
@@ -22,21 +22,29 @@ const options = () => ({ region: $('region').value, recent: state.recent });
 const isTouch = () => matchMedia('(pointer: coarse)').matches;
 
 const newEmail = (team, minutesAgo = 0) => ({
-  team, release: writeRelease(team), time: new Date(Date.now() - minutesAgo * 60_000), read: false,
+  team,
+  release: writeRelease(team),
+  time: new Date(Date.now() - minutesAgo * 60_000),
+  read: false,
+  note: '', // what a friend wrote when they forwarded it to you
 });
+
+/** The end of a web address that brings back this team, with a note if there is one. */
+const queryFor = (team, note) => teamToQuery(team) + (note ? `&note=${NOTES.indexOf(note)}` : '');
+const linkTo = (team, note) => new URL(queryFor(team, note), location.href).href;
 
 function openEmail(email) {
   state.open = email;
   email.read = true;
   // Let go of any sponsor that isn't in this email.
   state.held = new Set(email.team.brands.filter((id) => state.held.has(id)));
-  history.replaceState(null, '', teamToQuery(email.team));
+  history.replaceState(null, '', queryFor(email.team, email.note));
   render();
 }
 
 /** Puts a new email at the top of the inbox and opens it. */
-function receive(team) {
-  const email = newEmail(team);
+function receive(team, note = '') {
+  const email = { ...newEmail(team), note };
   state.inbox = [email, ...state.inbox].slice(0, INBOX_LIMIT);
   state.recent = [...new Set([...team.brands, ...state.recent])].slice(0, REMEMBERED_BRANDS);
   openEmail(email);
@@ -73,7 +81,9 @@ function renderSubject({ team, release }) {
   $('subject').replaceChildren(...pieces.flatMap((piece) => [piece, ' ']), release.headline);
 }
 
-function renderMessage({ release, time }) {
+function renderMessage({ release, time, note }) {
+  $('forwarded').hidden = !note;
+  $('note').textContent = note;
   $('badge').textContent = release.badge;
   $('badge').style.background = release.color;
   $('sender').textContent = release.sender;
@@ -252,6 +262,8 @@ $('unsubscribe').addEventListener('click', () => {
   toast('Done. You’re now subscribed to three more teams.');
 });
 
+// --- Forwarding ---
+
 async function copy(text, message) {
   try {
     await navigator.clipboard.writeText(text);
@@ -261,32 +273,55 @@ async function copy(text, message) {
   }
 }
 
-/** Opens a phone's share menu. AbortError only means someone closed it. */
+/** Opens a phone's share menu. Returns false if it couldn't. */
 async function openShareMenu(content) {
   try {
     await navigator.share(content);
+    return true;
   } catch (error) {
-    if (error.name !== 'AbortError') toast('Couldn’t open the share menu');
+    return error.name === 'AbortError'; // they closed the menu, which is fine
   }
 }
+
+const hasShareMenu = () => Boolean(navigator.share) && isTouch();
+
+$('notes').append(...NOTES.map((note, i) => {
+  const label = make('label');
+  label.append(make('input', '', { type: 'radio', name: 'note', value: i }), make('span', note));
+  return label;
+}));
 
 $('forward').addEventListener('click', () => {
   finishTyping();
   const { name, headline } = state.open.release;
-  if (navigator.share && isTouch()) openShareMenu({ text: `${name} ${headline}`, url: location.href });
-  else copy(location.href, 'Link copied. Paste it anywhere to forward this email.');
+  $('forward-subject').textContent = `Fwd: ${name} ${headline}`;
+  $('send').textContent = hasShareMenu() ? 'Send it' : 'Copy it';
+  // Start on a random note, so there's always a joke ready to go.
+  const choices = document.querySelectorAll('#notes input');
+  choices[Math.floor(Math.random() * choices.length)].checked = true;
+  $('forward-box').showModal();
+});
+
+$('send').addEventListener('click', async () => {
+  const { team, release } = state.open;
+  const note = NOTES[document.querySelector('#notes input:checked').value];
+  const text = `${note}\n\nFwd: ${release.name} ${release.headline}`;
+  const url = linkTo(team, note);
+  $('forward-box').close();
+  if (hasShareMenu() && await openShareMenu({ text, url })) return;
+  copy(`${text}\n${url}`, 'Copied. Now paste it to a friend.');
 });
 
 $('copy').addEventListener('click', () => {
-  finishTyping();
-  copy(releaseAsText(state.open.release, location.href), 'Email text copied');
+  $('forward-box').close();
+  copy(releaseAsText(state.open.release, linkTo(state.open.team)), 'Email text copied');
 });
 
 $('picture').addEventListener('click', async () => {
-  finishTyping();
+  $('forward-box').close();
   try {
     const file = await releaseImage(state.open.release);
-    if (isTouch() && navigator.canShare?.({ files: [file] })) return openShareMenu({ files: [file] });
+    if (isTouch() && navigator.canShare?.({ files: [file] }) && await openShareMenu({ files: [file] })) return;
     const url = URL.createObjectURL(file);
     make('a', '', { href: url, download: file.name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
@@ -307,21 +342,24 @@ if ('speechSynthesis' in window) {
   $('radio').hidden = true;
 }
 
-// --- "What is this?" ---
+// --- Boxes that open over the page ---
 
 $('help-button').addEventListener('click', () => $('help').showModal());
-$('help-close').addEventListener('click', () => $('help').close());
-// Clicking the dimmed page around the box closes it too.
-$('help').addEventListener('click', (event) => {
-  const box = $('help').getBoundingClientRect();
-  const inside = event.clientX >= box.left && event.clientX <= box.right
-    && event.clientY >= box.top && event.clientY <= box.bottom;
-  if (event.target === $('help') && !inside) $('help').close();
-});
+
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+  // Clicking the dimmed page around the box closes it too.
+  dialog.addEventListener('click', (event) => {
+    const box = dialog.getBoundingClientRect();
+    const inside = event.clientX >= box.left && event.clientX <= box.right
+      && event.clientY >= box.top && event.clientY <= box.bottom;
+    if (event.target === dialog && !inside) dialog.close();
+  });
+}
 
 // --- Start ---
 
 const first = teamFromQuery(location.search) ?? generateTeam(options());
 state.recent = first.brands;
 state.inbox = junkMail(4, 23);
-receive(first);
+receive(first, noteFromQuery(location.search));

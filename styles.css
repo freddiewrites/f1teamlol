@@ -350,6 +350,22 @@ article {
   font-weight: 600;
 }
 
+#forwarded {
+  padding: 14px 18px 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--side);
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+#note {
+  padding: 4px 0 8px;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
 #warning {
   padding: 11px 16px;
   border-radius: 8px;
@@ -426,19 +442,20 @@ footer button {
   font-weight: 600;
 }
 
-#another {
+#another,
+#send {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
 }
 
-/* "What is this?" */
+/* Boxes that open over the page */
 
-body:has(#help[open]) {
+body:has(dialog[open]) {
   overflow: hidden;
 }
 
-#help {
+dialog {
   width: min(620px, 100% - 24px);
   max-height: calc(100% - 24px);
   padding: 0 24px 20px;
@@ -448,11 +465,11 @@ body:has(#help[open]) {
   color: var(--ink);
 }
 
-#help::backdrop {
+dialog::backdrop {
   background: rgb(10 11 13 / 0.6);
 }
 
-.help-top {
+.box-top {
   position: sticky;
   top: 0;
   display: flex;
@@ -462,17 +479,108 @@ body:has(#help[open]) {
   background: var(--paper);
 }
 
-.help-top h2 {
+.box-top h2 {
   padding: 0;
   outline: 0; /* it only takes the focus so that the Close button doesn't start with a ring */
 }
 
-.help-top button {
+.box-top button {
   padding: 0;
   border: 0;
   color: var(--accent);
   font-weight: 600;
 }
+
+/* "Forward to a friend" */
+
+#forward-box {
+  width: min(480px, 100% - 24px);
+}
+
+#forward-subject {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--side);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+#notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+  padding: 0;
+  border: 0;
+}
+
+#notes legend {
+  padding: 0 0 10px;
+  color: var(--quiet);
+  font-size: 15px;
+}
+
+#notes label {
+  position: relative;
+  cursor: pointer;
+}
+
+/* The radio button covers its label but can't be seen, so the label looks like the button. */
+#notes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#notes span {
+  display: block;
+  padding: 10px 15px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+#notes input:checked + span {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: var(--mark-ink);
+}
+
+#notes input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#send {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.other-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  padding-top: 8px;
+}
+
+.other-ways button {
+  padding: 0 8px;
+  border: 0;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* "What is this?" */
 
 #help ul {
   display: grid;
@@ -625,7 +733,7 @@ body:has(#help[open]) {
     line-height: 1.3;
   }
 
-  #help {
+  dialog {
     padding: 0 18px 18px;
   }
 
