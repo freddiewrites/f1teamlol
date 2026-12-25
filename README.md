@@ -22,7 +22,7 @@ Then open <http://localhost:8000>. Opening `index.html` directly won't work, bec
 | `js/generator.js` | The rules for building a name |
 | `js/release.js` | The press release email. All the jokes are here |
 | `js/typing.js` | How the subject line gets retyped |
-| `js/image.js` | The picture people can save |
+| `js/image.js` | The picture that goes with a forwarded email |
 | `social.png` | The picture chat apps show with a link |
 | `CNAME` | Tells GitHub Pages the site's web address |
 | `js/app.js` | Connects the buttons to everything above |
