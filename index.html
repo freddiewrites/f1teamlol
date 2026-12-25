@@ -10,13 +10,6 @@
   <meta property="og:description" content="You’ve got mail from an F1 team with too many sponsors.">
   <link rel="icon" href="favicon.png">
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    // Use the saved light or dark choice before anything is drawn, so the page doesn't flash.
-    try {
-      const theme = localStorage.getItem('theme');
-      if (theme) document.documentElement.dataset.theme = theme;
-    } catch {}
-  </script>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -24,7 +17,6 @@
   <header>
     <button id="inbox-button" type="button" aria-expanded="false" aria-controls="inbox">Inbox</button>
     <p>Random F1 team name generator</p>
-    <button id="theme" type="button">Dark mode</button>
   </header>
 
   <nav id="inbox" aria-label="Inbox">

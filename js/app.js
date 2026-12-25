@@ -308,27 +308,8 @@ if ('speechSynthesis' in window) {
   $('radio').hidden = true;
 }
 
-// --- Light and dark ---
-
-const systemDark = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => (document.documentElement.dataset.theme ?? (systemDark.matches ? 'dark' : 'light')) === 'dark';
-const labelTheme = () => { $('theme').textContent = isDark() ? 'Light mode' : 'Dark mode'; };
-
-$('theme').addEventListener('click', () => {
-  const theme = isDark() ? 'light' : 'dark';
-  document.documentElement.dataset.theme = theme;
-  try {
-    localStorage.setItem('theme', theme);
-  } catch {
-    // Private browsing can block this. The choice just won't be remembered.
-  }
-  labelTheme();
-});
-systemDark.addEventListener('change', labelTheme);
-
 // --- Start ---
 
-labelTheme();
 const first = teamFromQuery(location.search) ?? generateTeam(options());
 state.recent = first.brands;
 state.inbox = junkMail(4, 23);
