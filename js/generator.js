@@ -8,7 +8,10 @@
 import { BRANDS, BRANDS_BY_ID } from './brands.js';
 
 export const MAX_SPONSORS = 6;
-export const REGIONS = ['all', 'us', 'uk', 'au', 'dotcom'];
+export const REGIONS = ['all', 'us', 'uk', 'au', 'valley', 'yc', 'dotcom'];
+
+// These are themes more than places, so they never get a global sponsor mixed in.
+const THEMES = ['valley', 'yc', 'dotcom'];
 
 // Every name starts with "Scuderia", ends with "Racing" or "F1 Team", or does both.
 // Sponsors always sit together in between. A higher weight comes up more often.
@@ -34,9 +37,9 @@ function pickBrand({ region, used, recent, random }) {
   const available = BRANDS.filter((brand) => !used.includes(brand.id));
 
   // Mostly local brands, with the odd global one thrown in.
-  const wantLocal = region === 'dotcom' || random() < 0.8;
+  const wantLocal = THEMES.includes(region) || random() < 0.8;
   const inRegion = (brand) =>
-    region === 'all' || brand.region === region || (!wantLocal && brand.region === 'global');
+    region === 'all' || brand.regions.includes(region) || (!wantLocal && brand.regions.includes('global'));
   const isFresh = (brand) => !recent.includes(brand.id);
   const isDifferent = (brand) => !usedCategories.has(brand.category);
 

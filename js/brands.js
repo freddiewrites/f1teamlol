@@ -124,6 +124,46 @@ const BRANDS_BY_REGION = {
     software: ['Netscape', 'RealPlayer', 'Napster', 'Winamp', 'LimeWire'],
     shops: ['Pets.com', 'E*TRADE', 'Boo.com', 'Webvan'],
   },
+
+  // San Francisco counts. So do the ones that ended in court.
+  valley: {
+    food: ['Blue Bottle Coffee', 'Philz Coffee', 'Impossible Foods', 'Juicero'],
+    tech: ['Nvidia', 'Intel', 'AMD', 'Hewlett-Packard', 'Logitech', 'GoPro', 'Fitbit', 'Roku'],
+    ai: ['OpenAI', 'Anthropic', 'Perplexity', 'Databricks'],
+    social: ['Discord', 'Nextdoor', 'Yelp', 'Quora', 'Craigslist', 'Patreon', 'Eventbrite'],
+    media: ['Zynga', 'Electronic Arts'],
+    shops: ['Allbirds', "Levi's", 'Gap', "Fry's Electronics", 'Stitch Fix'],
+    money: ['Silicon Valley Bank', 'Sequoia Capital', 'Andreessen Horowitz', 'Robinhood', 'Intuit'],
+    travel: ['Tesla', 'Waymo', 'Lyft'],
+    health: ['Theranos', '23andMe'],
+    business: ['Notion', 'Figma', 'Asana', 'Airtable', 'Evernote', 'Okta', 'Twilio'],
+  },
+
+  // Startups that went through Y Combinator, wherever they're from.
+  yc: {
+    tech: [
+      'GitLab', 'Zapier', 'Webflow', 'Weebly', 'Heroku', 'Supabase', 'PostHog', 'Retool', 'Algolia',
+      'PagerDuty', 'Fivetran', 'Mixpanel', 'Optimizely',
+    ],
+    media: ['Twitch', 'Substack', 'Scribd', 'The Athletic', 'Codecademy'],
+    shops: ['Whatnot', 'Faire', 'Meesho', 'Honeylove', 'OpenSea'],
+    money: ['Stripe', 'Brex', 'Razorpay', 'GoCardless', 'Groww', 'SmartAsset', 'CoinTracker'],
+    travel: ['Cruise', 'Bird', 'Boom Supersonic'],
+    science: ['Ginkgo Bioworks', 'Helion Energy', 'Rigetti Computing', 'Stoke Space', 'Gecko Robotics'],
+    business: ['Deel', 'Gusto', 'Rippling', 'Lattice', 'BetterUp', 'Checkr', 'HelloSign'],
+    delivery: ['Instacart', 'Rappi', 'Zepto', 'Flexport', 'ShipBob'],
+  },
+};
+
+// Each brand is listed once above. Any that belong to a second or third region go here too.
+const ALSO_FROM = {
+  valley: [
+    'Google', 'Apple', 'GitHub', 'Dropbox', 'Facebook', 'Instagram', 'WhatsApp', 'LinkedIn', 'Pinterest',
+    'Reddit', 'Strava', 'Netflix', 'YouTube', 'Wikipedia', 'eBay', 'PayPal', 'Visa', 'Airbnb', 'Uber',
+    'Salesforce', 'DocuSign', 'Slack', 'Zoom', 'Workday', 'SurveyMonkey', 'Adobe', 'Cisco', 'ServiceNow',
+    'DoorDash',
+  ],
+  yc: ['Airbnb', 'Dropbox', 'Reddit', 'Coinbase', 'DoorDash'],
 };
 
 /** Turns a brand name into something safe for a web address: "Nando's" becomes "nandos". */
@@ -137,10 +177,13 @@ export function slugify(name) {
     .replace(/^-|-$/g, '');
 }
 
-/** One flat list, which is easier to search: [{ id, name, region, category }, ...] */
+/** One flat list, which is easier to search: [{ id, name, regions, category }, ...] */
 export const BRANDS = Object.entries(BRANDS_BY_REGION).flatMap(([region, categories]) =>
   Object.entries(categories).flatMap(([category, names]) =>
-    names.map((name) => ({ id: slugify(name), name: name.replace(/'/g, '’'), region, category })),
+    names.map((name) => {
+      const others = Object.keys(ALSO_FROM).filter((other) => ALSO_FROM[other].includes(name));
+      return { id: slugify(name), name: name.replace(/'/g, '’'), regions: [region, ...others], category };
+    }),
   ),
 );
 
