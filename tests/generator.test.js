@@ -4,7 +4,7 @@ import { BRANDS, BRANDS_BY_ID } from '../js/brands.js';
 import {
   generateTeam, MAX_SPONSORS, nameParts, nextTeam, REGIONS, STYLES, teamFromQuery, teamName, teamToQuery,
 } from '../js/generator.js';
-import { NOTES, noteFromQuery, releaseAsText, writeRelease } from '../js/release.js';
+import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from '../js/release.js';
 import { keystrokes, LONGEST_TYPING } from '../js/typing.js';
 
 // Same "random" numbers every run, so a failure can be repeated.
@@ -133,6 +133,47 @@ test('a share link brings back the same team', () => {
   }
 });
 
+test('a share link reads like the name', () => {
+  const team = { brands: ['burger-king', 'hsbc'], style: 'scuderia-f1-team', region: 'uk' };
+  assert.equal(teamToQuery(team), '?scuderia-burger-king-hsbc-f1-team&region=uk');
+  assert.deepEqual(teamFromQuery('?Greggs-HSBC-Racing='), { brands: ['greggs', 'hsbc'], style: 'racing', region: 'all' });
+});
+
+test('every style and every brand survives a trip through a link', () => {
+  for (const { id } of BRANDS) {
+    for (const style of Object.keys(STYLES)) {
+      const team = { brands: id === 'hsbc' ? [id] : ['hsbc', id], style, region: 'all' };
+      assert.deepEqual(teamFromQuery(teamToQuery(team)), team);
+    }
+  }
+});
+
+test('no brand id is the start of another, which would make links ambiguous', () => {
+  for (const { id } of BRANDS) {
+    const clash = BRANDS.find((other) => other.id.startsWith(`${id}-`));
+    assert.equal(clash, undefined, `${id} and ${clash?.id}`);
+  }
+});
+
+test('old share links still work', () => {
+  for (const region of REGIONS) {
+    for (const team of manyTeams({ region, count: 4 }, 60)) {
+      const old = `?team=${team.brands.join('.')}&style=${team.style}&region=${team.region}&note=1`;
+      assert.deepEqual(teamFromQuery(old), team);
+      assert.equal(noteFromQuery(old), 'Is this legal?');
+    }
+  }
+});
+
+test('forwarding picks a different note each time, and never a retired one', () => {
+  let last = '';
+  for (let i = 0; i < 300; i++) {
+    const note = randomNote(last);
+    assert.ok(NOTES.includes(note) && note !== last && note !== 'Is this legal?', note);
+    last = note;
+  }
+});
+
 test('the commentator line uses the units for the region', () => {
   const expected = {
     all: /320 km\/h.* meters/, us: /200 mph.* feet/, uk: /200 mph.* yards/, au: /320 km\/h.* meters/, valley: /200 mph.* feet/,
@@ -155,7 +196,8 @@ test('a link brings back the note, and ignores one that does not exist', () => {
 test('broken share links are ignored', () => {
   for (const query of [
     '', '?team=', '?team=not-a-brand&style=racing', '?team=greggs&style=nope', '?team=greggs&style=constructor',
-    '?team=greggs', '?team=greggs.greggs&style=racing',
+    '?team=greggs', '?team=greggs.greggs&style=racing', '?greggs', '?racing', '?-racing', '?scuderia', '?scuderia-racing',
+    '?greggs-greggs-racing', '?greggs-nope-racing', '?fbclid=123', '?greggs-hsbc-canva-kfc-boots-asda-tesco-racing',
   ]) assert.equal(teamFromQuery(query), null, query);
 });
 

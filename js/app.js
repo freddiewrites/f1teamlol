@@ -5,7 +5,7 @@ import {
 } from './generator.js';
 import { BRANDS_BY_ID } from './brands.js';
 import { releaseImage } from './image.js';
-import { NOTES, noteFromQuery, releaseAsText, writeRelease } from './release.js';
+import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from './release.js';
 import { keystrokes } from './typing.js';
 
 const $ = (id) => document.getElementById(id);
@@ -287,7 +287,8 @@ async function openShareMenu(content) {
     await navigator.share(content);
     return true;
   } catch (error) {
-    return error.name === 'AbortError'; // they closed the menu, which is fine
+    // They closed the menu, or it was already open. Both are fine.
+    return ['AbortError', 'InvalidStateError'].includes(error.name);
   }
 }
 
@@ -298,38 +299,30 @@ const canSharePictures = () =>
   hasShareMenu() && Boolean(navigator.canShare?.({ files: [new File([''], 'test.png', { type: 'image/png' })] }));
 
 let picture = null; // the picture of the email being forwarded, once it's ready
+let note = ''; // the note going with it
 
-$('notes').append(...NOTES.map((note, i) => {
-  const label = make('label');
-  label.append(make('input', '', { type: 'radio', name: 'note', value: i }), make('span', note));
-  return label;
-}));
-
-$('forward').addEventListener('click', () => {
+// Phones go straight to the share menu. Everything else gets a box with something to copy.
+$('forward').addEventListener('click', async () => {
   finishTyping();
-  const { name, headline } = state.open.release;
-  // Make the picture now, because phones only open the share menu right after a tap.
-  picture = releaseImage(state.open.release).catch(() => null);
-  $('picture').hidden = canSharePictures(); // it goes along with the message instead
-  $('forward-subject').textContent = `Fwd: ${name} ${headline}`;
-  $('send').textContent = hasShareMenu() ? 'Send it' : 'Copy it';
-  // Start on a random note, so there's always a joke ready to go.
-  const choices = document.querySelectorAll('#notes input');
-  choices[Math.floor(Math.random() * choices.length)].checked = true;
+  const { team, release } = state.open;
+  note = randomNote(note);
+  picture = releaseImage(release).catch(() => null);
+  const url = linkTo(team, note);
+  const text = `${note}\n\nFwd: ${release.name} ${release.headline}`;
+
+  if (hasShareMenu()) {
+    const file = canSharePictures() && await picture;
+    // The picture already shows the name. Apps are more likely to keep the link if it's part of the text.
+    const content = file ? { files: [file], text: `${note}\n${url}` } : { text, url };
+    if (await openShareMenu(content)) return;
+  }
+  $('forward-text').textContent = `${text}\n${url}`;
   $('forward-box').showModal();
 });
 
-$('send').addEventListener('click', async () => {
-  const { team, release } = state.open;
-  const note = NOTES[document.querySelector('#notes input:checked').value];
-  const text = `${note}\n\nFwd: ${release.name} ${release.headline}`;
-  const url = linkTo(team, note);
+$('send').addEventListener('click', () => {
   $('forward-box').close();
-  const file = canSharePictures() && await picture;
-  // Apps are more likely to keep the link with a picture if it's part of the text.
-  const content = file ? { files: [file], text: `${text}\n${url}` } : { text, url };
-  if (hasShareMenu() && await openShareMenu(content)) return;
-  copy(`${text}\n${url}`, 'Copied. Now paste it to a friend.');
+  copy($('forward-text').textContent, 'Copied. Now paste it to a friend.');
 });
 
 $('copy').addEventListener('click', () => {

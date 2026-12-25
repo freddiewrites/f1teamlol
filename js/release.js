@@ -56,8 +56,9 @@ const WARNINGS = {
   6: 'This name has been given a five-second penalty.',
 };
 
-// The notes people can add when they forward an email. Links store a note's position
-// in this list, so add new ones at the end and reword old ones rather than deleting them.
+// The note that goes with a forwarded email, picked at random. Links store a note's position
+// in this list, so add new ones at the end. To stop using one, add it to RETIRED_NOTES
+// rather than deleting it, so old links still show it.
 export const NOTES = [
   'Thoughts?',
   'Is this legal?',
@@ -65,7 +66,9 @@ export const NOTES = [
   'This is my team now.',
   'Please advise.',
   'Per my last email, no.',
+  'The stewards are investigating this name for exceeding track limits.',
 ];
+const RETIRED_NOTES = ['Is this legal?'];
 
 // Background colors for the round initials. White text is readable on all of them.
 const COLORS = ['#c4121f', '#1c4f9c', '#0b6b47', '#6b3fa0', '#a34700', '#0f6674', '#a3195b', '#4a5568'];
@@ -124,7 +127,13 @@ export function writeRelease(team) {
   };
 }
 
-/** Finds the friend's note in a link such as "?team=greggs&style=racing&note=2". Returns '' if there isn't one. */
+/** Picks a note to forward an email with. Pass in the last one to avoid repeating it. */
+export function randomNote(last = '', random = Math.random) {
+  const choices = NOTES.filter((note) => note !== last && !RETIRED_NOTES.includes(note));
+  return choices[Math.floor(random() * choices.length)];
+}
+
+/** Finds the friend's note in a link such as "?greggs-racing&note=2". Returns '' if there isn't one. */
 export const noteFromQuery = (query) => NOTES[parseInt(new URLSearchParams(query).get('note'), 10)] ?? '';
 
 /** The whole email as plain text, for pasting into a message. */
