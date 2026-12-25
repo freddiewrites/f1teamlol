@@ -111,7 +111,7 @@ export function writeRelease(team) {
   return {
     name,
     headline: choose(HEADLINES, 'headline'),
-    sender: `${code} Racing Communications`,
+    sender: `${code} Racing`,
     badge: badgeFor(code),
     color: choose(COLORS, 'color'),
     recipients: choose(RECIPIENTS, 'recipients'),

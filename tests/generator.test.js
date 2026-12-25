@@ -244,15 +244,15 @@ test('a held sponsor stays when the region changes, and the rest come from the n
 
 test('emails come from the sponsors\' initials', () => {
   const from = (style, ...brands) => writeRelease({ brands, style, region: 'all' }).sender;
-  assert.equal(from('scuderia-racing', 'greggs', 'hsbc'), 'SGH Racing Communications');
-  assert.equal(from('racing', 'greggs', 'the-ivy'), 'GI Racing Communications');
-  assert.equal(from('racing', 'greggs'), 'GRE Racing Communications');
-  assert.equal(from('racing', 'the-ivy'), 'IVY Racing Communications');
+  assert.equal(from('scuderia-racing', 'greggs', 'hsbc'), 'SGH Racing');
+  assert.equal(from('racing', 'greggs', 'the-ivy'), 'GI Racing');
+  assert.equal(from('racing', 'greggs'), 'GRE Racing');
+  assert.equal(from('racing', 'the-ivy'), 'IVY Racing');
 });
 
 test('unfortunate initials are swapped for the start of the first sponsor', () => {
   const release = writeRelease({ brands: ['kfc', 'klarna', 'klm'], style: 'racing', region: 'all' });
-  assert.equal(release.sender, 'KFC Racing Communications');
+  assert.equal(release.sender, 'KFC Racing');
   assert.equal(release.badge, 'KF');
   // This one is fine as three letters, but not as the two in the badge.
   assert.equal(writeRelease({ brands: ['subway', 'greggs'], style: 'scuderia', region: 'all' }).badge, 'S');

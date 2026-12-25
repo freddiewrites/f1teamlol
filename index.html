@@ -22,18 +22,18 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <!-- "npm run stamp" writes the versions (?v=) below, so nobody gets a mix of old and new files. -->
-  <link rel="stylesheet" href="styles.css?v=58a7c423">
+  <link rel="stylesheet" href="styles.css?v=a8bb0a59">
   <script type="importmap">
   { "imports": {
-    "./js/abbreviations.js": "./js/abbreviations.js?v=58a7c423",
-    "./js/brands.js": "./js/brands.js?v=58a7c423",
-    "./js/generator.js": "./js/generator.js?v=58a7c423",
-    "./js/image.js": "./js/image.js?v=58a7c423",
-    "./js/release.js": "./js/release.js?v=58a7c423",
-    "./js/typing.js": "./js/typing.js?v=58a7c423"
+    "./js/abbreviations.js": "./js/abbreviations.js?v=a8bb0a59",
+    "./js/brands.js": "./js/brands.js?v=a8bb0a59",
+    "./js/generator.js": "./js/generator.js?v=a8bb0a59",
+    "./js/image.js": "./js/image.js?v=a8bb0a59",
+    "./js/release.js": "./js/release.js?v=a8bb0a59",
+    "./js/typing.js": "./js/typing.js?v=a8bb0a59"
   } }
   </script>
-  <script type="module" src="js/app.js?v=58a7c423"></script>
+  <script type="module" src="js/app.js?v=a8bb0a59"></script>
   <noscript><style>nav, main, header button { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -63,32 +63,11 @@
     <h1 id="subject"></h1>
     <p id="announcer" class="hidden" role="status"></p>
 
-    <div class="settings">
-      <p id="hint"></p>
-      <div class="stepper">
-        <button id="fewer" type="button" aria-label="One fewer sponsor"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg></button>
-        <span id="count">3 sponsors</span>
-        <button id="more" type="button" aria-label="One more sponsor"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10"/></svg></button>
-      </div>
-      <select id="region" aria-label="Where the sponsors come from">
-        <option value="all">Worldwide</option>
-        <option value="us">US</option>
-        <option value="uk">UK</option>
-        <option value="au">Australia</option>
-        <option value="de">Germany</option>
-        <option value="jp">Japan</option>
-        <option value="valley">Silicon Valley</option>
-        <option value="yc">Y Combinator</option>
-        <option value="dotcom">Dot-com era</option>
-        <option value="bust">Gone bust</option>
-      </select>
-    </div>
-
     <article>
       <div id="forwarded" hidden>
         <p>Somebody you know forwarded this to you:</p>
         <p id="note"></p>
-        <p>Think you can find a worse one? Press “Send me another”, then forward it back.</p>
+        <p>Think you can find a worse one? Press “Send me another”, then send it back.</p>
       </div>
 
       <div class="from">
@@ -101,12 +80,10 @@
       <div id="story"></div>
       <p>Kind regards,<br>The communications team</p>
 
-      <div class="attachments">
-        <button id="radio" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M20 18v1.5a3 3 0 0 1-3 3h-3.5"/><rect x="2.5" y="13" width="4.5" height="6" rx="1.5"/><rect x="17" y="13" width="4.5" height="6" rx="1.5"/></svg>
-          <b>Team radio</b> <span>Play message</span>
-        </button>
-      </div>
+      <button id="radio" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M20 18v1.5a3 3 0 0 1-3 3h-3.5"/><rect x="2.5" y="13" width="4.5" height="6" rx="1.5"/><rect x="17" y="13" width="4.5" height="6" rx="1.5"/></svg>
+        Play team radio
+      </button>
 
       <footer>
         <p>This email is a parody and is intended only for the named sponsor. If you’ve received it in error, you may now be a sponsor. <button id="unsubscribe" type="button">Unsubscribe</button></p>
@@ -117,7 +94,8 @@
 
     <div class="actions">
       <button id="another" type="button">Send me another</button>
-      <button id="forward" type="button">Forward</button>
+      <button id="share" type="button">Share</button>
+      <button id="settings-button" type="button" aria-label="Sponsor settings" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h7.4M14.6 6H18M2 14h3.4M10.6 14H18"/><circle cx="12" cy="6" r="2.6"/><circle cx="8" cy="14" r="2.6"/></svg></button>
     </div>
   </main>
 
@@ -130,16 +108,46 @@
     <button type="button" data-says="You had one job."><svg viewBox="0 0 48 48" aria-hidden="true"><path class="page" d="M9 2h20l10 10v34H9z"/><path d="M29 2v10h10M16 22h16M16 29h16M16 36h10"/></svg>Budget cap (do not open).xls</button>
   </aside>
 
-  <dialog id="forward-box" aria-labelledby="forward-title">
+  <dialog id="share-box" aria-labelledby="share-title">
     <div class="box-top">
-      <h2 id="forward-title" tabindex="-1" autofocus>Forward to a friend</h2>
+      <h2 id="share-title" tabindex="-1" autofocus>Share with a friend</h2>
       <button class="close" type="button">Close</button>
     </div>
-    <p id="forward-text"></p>
+    <p id="share-text"></p>
     <button id="send" type="button">Copy it</button>
     <div class="other-ways">
       <button id="picture" type="button">Save as a picture</button>
       <button id="copy" type="button">Copy the full email</button>
+    </div>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="box-top">
+      <h2 id="settings-title" tabindex="-1" autofocus>Next email</h2>
+      <button class="close" type="button">Done</button>
+    </div>
+    <div class="setting">
+      <p>Sponsors</p>
+      <div class="stepper">
+        <button id="fewer" type="button" aria-label="One fewer sponsor"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg></button>
+        <span id="count">3</span>
+        <button id="more" type="button" aria-label="One more sponsor"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10"/></svg></button>
+      </div>
+    </div>
+    <div class="setting">
+      <p>From</p>
+      <select id="region" aria-label="Where the sponsors come from">
+        <option value="all">Worldwide</option>
+        <option value="us">US</option>
+        <option value="uk">UK</option>
+        <option value="au">Australia</option>
+        <option value="de">Germany</option>
+        <option value="jp">Japan</option>
+        <option value="valley">Silicon Valley</option>
+        <option value="yc">Y Combinator</option>
+        <option value="dotcom">Dot-com era</option>
+        <option value="bust">Gone bust</option>
+      </select>
     </div>
   </dialog>
 
@@ -157,24 +165,19 @@
         <p><b>Tap a sponsor</b> to keep it. Tap it again to let it go.</p>
       </li>
       <li>
-        <span class="example" aria-hidden="true"><span class="sample"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg>3 sponsors<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M6 1v10"/></svg></span></span>
-        <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
-        <p><b>Add or remove</b> sponsors.</p>
-      </li>
-      <li>
-        <span class="example" aria-hidden="true"><span class="sample arrow-sample">Worldwide</span></span>
-        <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
-        <p><b>Choose where</b> sponsors come from.</p>
-      </li>
-      <li>
         <span class="example" aria-hidden="true"><span class="sample main-sample">Send me another</span></span>
         <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
         <p><b>Get a new name</b> around the ones you kept.</p>
       </li>
       <li>
-        <span class="example" aria-hidden="true"><span class="sample">Forward</span></span>
+        <span class="example" aria-hidden="true"><span class="sample">Share</span></span>
         <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
-        <p><b>Share this email</b> with a friend.</p>
+        <p><b>Send this email</b> to a friend.</p>
+      </li>
+      <li>
+        <span class="example" aria-hidden="true"><span class="sample round-sample"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h7.4M14.6 6H18M2 14h3.4M10.6 14H18"/><circle cx="12" cy="6" r="2.6"/><circle cx="8" cy="14" r="2.6"/></svg></span></span>
+        <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M38 19C27 21 14 18 4 9M4 9l1.5 9M4 9l9 .5"/></svg>
+        <p><b>Change the settings:</b> how many sponsors, and where they’re from.</p>
       </li>
       <li>
         <span class="example" aria-hidden="true"><span class="inbox-sample">Inbox</span></span>

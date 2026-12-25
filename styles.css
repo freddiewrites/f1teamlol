@@ -19,7 +19,6 @@
   --accent-ink: light-dark(#ffffff, #17181b);
   --mark: light-dark(#fff0a8, #5b4d0b);
   --mark-ink: light-dark(#1b1d21, #fff3b8);
-  --warning: light-dark(#fdf3d7, #37301a);
   --warning-sign: light-dark(#b25a00, #f5b83d);
   --gutter: clamp(18px, 4.4vw, 60px);
 }
@@ -294,21 +293,6 @@ article {
   opacity: 0.35;
 }
 
-.settings {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
-}
-
-#hint {
-  margin-right: auto;
-  color: var(--quiet);
-  font-size: 15px;
-}
-
 .stepper {
   position: relative;
   display: flex;
@@ -342,23 +326,18 @@ article {
   opacity: 0.4;
 }
 
-.stepper svg,
-.sample svg {
+.stepper svg {
+  display: block;
+  margin: auto;
   width: 12px;
   height: 12px;
   stroke: currentColor;
   stroke-width: 1.8;
 }
 
-.stepper svg {
-  display: block;
-  margin: auto;
-}
-
 .stepper span {
-  width: 84px;
+  flex: 1;
   text-align: center;
-  white-space: nowrap;
 }
 
 .from {
@@ -414,10 +393,8 @@ article {
 
 #warning {
   display: flex;
-  gap: 10px;
-  padding: 11px 16px;
-  border-radius: 8px;
-  background: var(--warning);
+  gap: 8px;
+  color: var(--quiet);
   font-size: 15px;
 }
 
@@ -425,10 +402,10 @@ article {
 #warning::before {
   content: "";
   flex: none;
-  width: 20px;
+  width: 17px;
   height: 1.55em; /* one line of text, so it lines up with the first line */
   background: var(--warning-sign);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M8.3 2.4a2 2 0 0 1 3.4 0l7.4 12.8a2 2 0 0 1-1.7 3H2.6a2 2 0 0 1-1.7-3zM9 7v5.2h2V7zm0 6.9v2h2v-2z'/%3E%3C/svg%3E") center / 20px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M8.3 2.4a2 2 0 0 1 3.4 0l7.4 12.8a2 2 0 0 1-1.7 3H2.6a2 2 0 0 1-1.7-3zM9 7v5.2h2V7zm0 6.9v2h2v-2z'/%3E%3C/svg%3E") center / 17px no-repeat;
 }
 
 #story {
@@ -436,27 +413,20 @@ article {
   gap: 14px;
 }
 
-.attachments {
+#radio {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.attachments button {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 12px;
+  justify-self: start;
   align-items: center;
-  padding: 9px 16px;
-  border-color: var(--line);
-  border-radius: 10px;
-  background: var(--side);
-  text-align: left;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
 }
 
-.attachments svg {
-  grid-row: span 2;
-  width: 26px;
+#radio svg {
+  width: 22px;
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.8;
@@ -464,13 +434,8 @@ article {
 }
 
 /* Solid ear pads, so the lines behind them don't show. */
-.attachments rect {
+#radio rect {
   fill: var(--accent);
-}
-
-.attachments span {
-  color: var(--quiet);
-  font-weight: 400;
 }
 
 footer {
@@ -500,9 +465,18 @@ footer button {
   display: flex;
   gap: 10px;
   margin: auto calc(var(--gutter) * -1) 0;
-  padding: 14px var(--gutter) max(14px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
+  padding: 8px var(--gutter) max(14px, env(safe-area-inset-bottom));
   background: var(--paper);
+}
+
+/* The email fades out behind the buttons instead of stopping at a line. */
+.actions::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 24px;
+  background: linear-gradient(transparent, var(--paper));
+  pointer-events: none;
 }
 
 .actions button {
@@ -511,6 +485,24 @@ footer button {
   border-radius: 24px;
   font-size: 16px;
   font-weight: 600;
+}
+
+.actions #settings-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  padding: 0;
+}
+
+#settings-button svg,
+.round-sample svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 #another,
@@ -562,13 +554,59 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-/* "Forward to a friend" */
+/* The settings: a panel at the bottom of a phone, or a small box above the button on bigger screens. */
 
-#forward-box {
+#settings {
+  width: 100%;
+  max-width: none;
+  margin: auto 0 0;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  border-width: 1px 0 0;
+  border-radius: 18px 18px 0 0;
+}
+
+/* Lighter than usual, so you can watch the name change. */
+#settings::backdrop {
+  background: rgb(10 11 13 / 0.3);
+}
+
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+
+.setting .stepper,
+.setting select {
+  width: 176px;
+}
+
+@media (min-width: 861px) {
+  #settings {
+    width: 360px;
+    margin: 0;
+    inset: auto max(12px, var(--right) - 180px) var(--bottom) auto;
+    padding-bottom: 4px;
+    border-width: 1px;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.2);
+  }
+
+  #settings::backdrop {
+    background: transparent;
+  }
+}
+
+/* "Share with a friend" */
+
+#share-box {
   width: min(480px, 100% - 24px);
 }
 
-#forward-text {
+#share-text {
   margin-bottom: 20px;
   padding: 12px 16px;
   border-radius: 10px;
@@ -676,11 +714,10 @@ dialog::backdrop {
   white-space: nowrap;
 }
 
-.arrow-sample::after {
-  content: "";
-  border: 5px solid transparent;
-  border-top: 6px solid;
-  border-bottom: 0;
+.sample.round-sample {
+  justify-content: center;
+  width: 40px;
+  padding: 0;
 }
 
 .main-sample {
@@ -884,24 +921,16 @@ dialog::backdrop {
     font-size: 14px;
   }
 
-  #hint {
-    width: 100%;
-  }
-
-  #region {
-    flex: 1 0 134px;
-    padding-left: 14px;
-  }
-
-  .attachments button {
-    flex: 1 1 40%;
+  .actions {
+    gap: 8px;
   }
 
   .actions button {
-    padding: 0 18px;
+    padding: 0 14px;
   }
 
-  #another {
+  .actions #another {
     flex: 1;
+    padding: 0 6px; /* leaves room for the words on the smallest phones */
   }
 }
