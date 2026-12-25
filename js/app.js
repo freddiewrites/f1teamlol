@@ -342,6 +342,17 @@ if ('speechSynthesis' in window) {
   $('radio').hidden = true;
 }
 
+// --- Contact link ---
+
+// The address is spelled backward and only put together when somebody clicks, so programs
+// that collect email addresses won't find it in the code or on the page.
+$('contact').addEventListener('click', (event) => {
+  event.preventDefault();
+  const address = ['olleh', 'se.tirweidderf'].map((part) => [...part].reverse().join('')).join('@');
+  make('a', '', { href: `mailto:${address}?subject=${encodeURIComponent('F1 team name generator')}` }).click();
+  toast(`Opening an email to ${address}`); // so people without an email app can still see it
+});
+
 // --- Boxes that open over the page ---
 
 $('help-button').addEventListener('click', () => $('help').showModal());
