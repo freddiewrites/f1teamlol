@@ -241,8 +241,10 @@ noscript {
   grid-column: 1 / -1;
 }
 
-/* Wait for the first email before showing anything, so the page doesn't jump as it loads. */
-main:has(#subject:empty) {
+/* Wait for the first email before showing anything, so the page doesn't jump as it loads.
+   js/app.js takes the class off. Don't use :has() and :empty for this: Safari can miss the change
+   and leave the page blank. */
+main.waiting {
   visibility: hidden;
 }
 
