@@ -260,8 +260,7 @@ h1 button {
 }
 
 /* A border rather than a real underline, because browsers fit a border's dots to its width. A real
-   underline can stop partway through a dot. Drawing the dots with a repeating gradient also works in
-   Chrome, but it left the page blank on an iPhone. */
+   underline can stop partway through a dot. */
 h1 button u,
 .sample-name u {
   border-bottom: 2px dotted var(--edge);

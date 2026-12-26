@@ -6,6 +6,23 @@ const MARGIN = 72;
 
 const ADDRESS = /(manysponsors\.com)/; // shown in bold
 
+// The line at the bottom of the shared picture, picked at random. It has to fit on one line.
+export const SMALL_PRINT = [
+  'Anyone can start a team at manysponsors.com. That’s how this one happened.',
+  'Teams are formed at manysponsors.com, where nobody asks to see the money.',
+  'If you’ve received this in error, you may be owed a team at manysponsors.com.',
+  'This name was made at manysponsors.com. The stewards let anyone have a go.',
+  'Drivers unhappy with this name can make another at manysponsors.com.',
+];
+
+/** Picks the small print for a picture. Pass in the last one to avoid repeating it. */
+export function randomSmallPrint(last = '', random = Math.random) {
+  const choices = SMALL_PRINT.filter((line) => line !== last);
+  return choices[Math.floor(random() * choices.length)];
+}
+
+let smallPrint = ''; // the last one used
+
 function wrap(context, text, maxWidth) {
   const lines = [''];
   for (const word of text.split(' ')) {
@@ -17,7 +34,8 @@ function wrap(context, text, maxWidth) {
 }
 
 /** Returns a PNG file of the email, with a line of small print at the bottom. */
-export async function releaseImage({ name, headline, sender, badge, color, recipients }, smallPrint) {
+export async function releaseImage({ name, headline, sender, badge, color, recipients }) {
+  smallPrint = randomSmallPrint(smallPrint);
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;

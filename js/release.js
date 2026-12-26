@@ -71,15 +71,6 @@ export const NOTES = [
 ];
 const RETIRED_NOTES = ['Is this legal?'];
 
-// The line at the bottom of the shared picture, picked at random. It has to fit on one line.
-export const SMALL_PRINT = [
-  'Anyone can start a team at manysponsors.com. That’s how this one happened.',
-  'Teams are formed at manysponsors.com, where nobody asks to see the money.',
-  'If you’ve received this in error, you may be owed a team at manysponsors.com.',
-  'This name was made at manysponsors.com. The stewards let anyone have a go.',
-  'Drivers unhappy with this name can make another at manysponsors.com.',
-];
-
 // Background colors for the round initials. White text is readable on all of them.
 const COLORS = ['#c4121f', '#1c4f9c', '#0b6b47', '#6b3fa0', '#a34700', '#0f6674', '#a3195b', '#4a5568'];
 
@@ -138,12 +129,6 @@ export function writeRelease(team) {
 /** Picks a note to forward an email with. Pass in the last one to avoid repeating it. */
 export function randomNote(last = '', random = Math.random) {
   const choices = NOTES.filter((note) => note !== last && !RETIRED_NOTES.includes(note));
-  return choices[Math.floor(random() * choices.length)];
-}
-
-/** Picks the small print for a picture. Pass in the last one to avoid repeating it. */
-export function randomSmallPrint(last = '', random = Math.random) {
-  const choices = SMALL_PRINT.filter((line) => line !== last);
   return choices[Math.floor(random() * choices.length)];
 }
 

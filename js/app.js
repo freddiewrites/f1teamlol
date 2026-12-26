@@ -5,7 +5,7 @@ import {
 } from './generator.js';
 import { BRANDS_BY_ID } from './brands.js';
 import { releaseImage } from './image.js';
-import { NOTES, noteFromQuery, randomNote, randomSmallPrint, releaseAsText, writeRelease } from './release.js';
+import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from './release.js';
 import { keystrokes } from './typing.js';
 
 const $ = (id) => document.getElementById(id);
@@ -117,22 +117,31 @@ function showKeepTip() {
 
 // --- Drawing the page ---
 
+// Only give append() and replaceChildren() elements, or text made with createTextNode(), never plain
+// text. Some ad blockers swap in their own append(), which breaks on plain text. That stops this
+// whole file, and the page is blank.
+
 /** Makes an element with some text and attributes in one go. */
-function make(tag, content = '', attributes = {}) {
+function make(tag, text = '', attributes = {}) {
   const element = document.createElement(tag);
-  element.append(content);
+  element.textContent = text;
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
   return element;
 }
 
+const plainText = (text) => document.createTextNode(text);
+
 function renderSubject({ team, release }) {
-  const pieces = nameParts(team).map((part) => (part.type === 'word'
-    ? make('span', part.text)
-    : make('button', make('u', part.text), {
+  const pieces = nameParts(team).map((part) => {
+    if (part.type === 'word') return make('span', part.text);
+    const button = make('button', '', {
       type: 'button', 'data-keep': part.id, 'aria-pressed': state.held.has(part.id), title: 'Keep this sponsor',
-    })));
+    });
+    button.append(make('u', part.text));
+    return button;
+  });
   // Spaces between the pieces let the subject wrap and copy like normal text.
-  $('subject').replaceChildren(...pieces.flatMap((piece) => [piece, ' ']), release.headline);
+  $('subject').replaceChildren(...pieces.flatMap((piece) => [piece, plainText(' ')]), plainText(release.headline));
 }
 
 function renderMessage({ release, time, note }) {
@@ -259,7 +268,7 @@ function typeInto(team) {
       const id = before[i - 1];
       const piece = make(state.held.has(id) ? 'mark' : 'span', word);
       if (i === key.at) piece.classList.add('cursor');
-      return word || i === key.at ? [piece, ' '] : [];
+      return word || i === key.at ? [piece, plainText(' ')] : [];
     }));
     typingFrame = requestAnimationFrame(draw);
   };
@@ -362,13 +371,11 @@ const canSharePictures = () =>
 
 let picture = null; // the picture of the open email, once it's ready
 let note = ''; // the note your friend sees when they open the link
-let smallPrint = ''; // the line at the bottom of the picture
 
 $('share').addEventListener('click', async () => {
   finishTyping();
   const { release } = state.open;
   note = randomNote(note);
-  smallPrint = randomSmallPrint(smallPrint);
 
   // Phones send things with their share menu. Computers copy and save instead.
   $('send-link').textContent = hasShareMenu() ? 'Send the link' : 'Copy the link';
@@ -378,7 +385,7 @@ $('share').addEventListener('click', async () => {
   $('share-picture').removeAttribute('src');
   $('share-box').showModal();
 
-  picture = releaseImage(release, smallPrint).catch(() => null);
+  picture = releaseImage(release).catch(() => null);
   const file = await picture;
   if (!file) return;
   URL.revokeObjectURL($('share-picture').src); // forget the last one

@@ -5,7 +5,8 @@ import {
   generateTeam, MAX_SPONSORS, nameParts, nextTeam, REGIONS, STYLES, teamFromQuery, teamName, teamToQuery,
 } from '../js/generator.js';
 import { AVOID_ALONE, AVOID_ANYWHERE, badgeFor, isUnfortunate, shortCode } from '../js/abbreviations.js';
-import { NOTES, noteFromQuery, randomNote, randomSmallPrint, releaseAsText, SMALL_PRINT, writeRelease } from '../js/release.js';
+import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from '../js/release.js';
+import { randomSmallPrint, SMALL_PRINT } from '../js/image.js';
 import { keystrokes, LONGEST_TYPING } from '../js/typing.js';
 
 // Same "random" numbers every run, so a failure can be repeated.
