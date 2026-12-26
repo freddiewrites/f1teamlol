@@ -24,7 +24,8 @@ Then open <http://localhost:8000>. Opening `index.html` directly won't work, bec
 | `js/abbreviations.js` | The initials an email comes from, and the ones to avoid |
 | `js/typing.js` | How the subject line gets retyped |
 | `js/image.js` | The picture that goes with a forwarded email |
-| `link-card.png` | The picture chat apps show with a link |
+| `link-preview.mp4` | The clip Messages plays with a link |
+| `link-preview.png` | The picture other apps show with a link. It's the clip's first frame |
 | `CNAME` | Tells GitHub Pages the site's web address |
 | `js/app.js` | Connects the buttons to everything above |
 | `scripts/stamp.js` | Updates the file versions in `index.html` |
