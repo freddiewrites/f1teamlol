@@ -41,7 +41,7 @@ function openEmail(email) {
   email.read = true;
   // Let go of any sponsor that isn't in this email.
   state.held = new Set(email.team.brands.filter((id) => state.held.has(id)));
-  history.replaceState(null, '', queryFor(email.team, email.note));
+  history.replaceState(history.state, '', queryFor(email.team, email.note));
   render();
 }
 
@@ -66,21 +66,30 @@ function junkMail(howMany, minutesApart = 0) {
 
 // --- The back button ---
 
-/** Each email gets its own step in the browser's history, so going back returns to the last name. */
+// Going back once returns to the last name, and going back again leaves the site. So there are
+// only ever two steps in the browser's history. The second one remembers which name came last.
+let lastQuery = history.state?.last;
+
+/** Call this just before moving on from the open email to another one. */
 function addToHistory(team, note) {
   const query = queryFor(team, note);
-  if (query !== location.search) history.pushState(null, '', query);
+  if (query === location.search) return;
+  lastQuery = queryFor(state.open.team, state.open.note);
+  const onSecondStep = Boolean(history.state);
+  history[onSecondStep ? 'replaceState' : 'pushState']({ last: lastQuery }, '', query);
 }
 
-// Runs when somebody goes back or forward. The address has already changed, so open the email it's for.
-addEventListener('popstate', () => {
+// Runs when somebody goes back or forward.
+addEventListener('popstate', (event) => {
+  const query = event.state ? location.search : lastQuery ?? location.search;
   stopTyping();
   document.querySelector('dialog[open]')?.close();
   showInbox(false);
-  const email = state.inbox.find(({ team, note }) => queryFor(team, note) === location.search);
-  const team = teamFromQuery(location.search);
+  lastQuery = queryFor(state.open.team, state.open.note);
+  const email = state.inbox.find(({ team, note }) => queryFor(team, note) === query);
+  const team = teamFromQuery(query);
   if (email) openEmail(email);
-  else if (team) receive(team, noteFromQuery(location.search)); // the page was reloaded since
+  else if (team) receive(team, noteFromQuery(query)); // the page was reloaded since
   backToTop();
 });
 history.scrollRestoration = 'manual';
