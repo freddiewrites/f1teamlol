@@ -90,6 +90,51 @@ button[aria-disabled='true'] {
   cursor: default;
 }
 
+/* Pressing a button shows at once, and letting go eases back. Sponsors get a highlighter instead. */
+button,
+select,
+a {
+  -webkit-tap-highlight-color: transparent; /* no gray flash in Safari */
+}
+
+button:not(h1 button) {
+  transition: scale 0.18s, opacity 0.18s, background-color 0.12s, color 0.12s;
+}
+
+button:active:not(h1 button) {
+  transition-duration: 0s;
+}
+
+:is(.actions button, #send-link, #send-picture):active:not([aria-disabled='true']) {
+  scale: 0.96;
+}
+
+:is(header button, .close, #radio, #copy, footer button, #desktop button):active {
+  opacity: 0.45;
+}
+
+:is(#emails button, button.setting):active {
+  background: var(--line);
+}
+
+@media (hover: hover) {
+  :is(#share, #settings-button, #send-picture, .stepper button):hover:enabled {
+    background-color: var(--side);
+  }
+
+  :is(#another, #send-link):hover:not([aria-disabled='true']) {
+    background-color: color-mix(in srgb, var(--accent), black 12%);
+  }
+
+  :is(header button, #copy):hover {
+    color: var(--ink);
+  }
+
+  #emails button:not([aria-current]):hover {
+    background: var(--line);
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -249,32 +294,48 @@ main:has(#subject:empty) {
 h1 button {
   display: inline;
   min-height: 0;
-  padding: 0;
   border: 0;
-  border-radius: 5px;
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
   touch-action: manipulation; /* quick taps shouldn't zoom the page on a phone */
-  -webkit-tap-highlight-color: transparent; /* no gray flash in Safari: the highlight is enough */
 }
 
 /* A border rather than a real underline, because browsers fit a border's dots to its width. A real
    underline can stop partway through a dot. */
-h1 button u,
+h1 u,
 .sample-name u {
   border-bottom: 2px dotted var(--edge);
   text-decoration: none;
 }
 
 /* The margin cancels out the padding, so the words around it don't move. */
-h1 button[aria-pressed="true"],
+h1 button,
 mark {
   padding: 0 0.1em;
   margin: 0 -0.1em;
   border-radius: 5px;
+}
+
+mark {
   background: var(--mark);
   color: var(--mark-ink);
+}
+
+/* The highlighter is a background that grows from nothing to full width. */
+h1 button {
+  background: linear-gradient(var(--mark), var(--mark)) left / 0% 100% no-repeat;
+}
+
+h1 button[aria-pressed="true"] {
+  background-size: 100% 100%;
+  color: var(--mark-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  h1 button {
+    transition: background-size 0.16s ease-out, color 0.16s;
+  }
 }
 
 h1 button[aria-pressed="true"] u {
@@ -318,6 +379,7 @@ article {
   min-height: 42px;
   padding: 0;
   border: 0;
+  border-radius: 21px;
   touch-action: manipulation; /* quick taps shouldn't zoom the page on a phone */
 }
 
@@ -443,6 +505,19 @@ article {
   stroke-linecap: round;
 }
 
+/* The lines pulse while it plays. */
+@media (prefers-reduced-motion: no-preference) {
+  #radio.playing path {
+    animation: on-air 0.9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes on-air {
+  to {
+    opacity: 0.25;
+  }
+}
+
 /* Solid ear pads, so the lines behind them don't show. */
 #radio rect {
   fill: var(--accent);
@@ -529,13 +604,23 @@ body:has(dialog[open]) {
 }
 
 dialog {
+  /* Without these three, Safari would move a box as it closes, because it's no longer on the top layer. */
+  position: fixed;
+  inset-block: 0;
+  z-index: 3;
   width: min(620px, 100% - 24px);
   max-height: calc(100% - 24px);
   padding: 0 24px 20px;
   border: 1px solid var(--line);
   border-radius: 16px;
+  overflow: auto;
   background: var(--paper);
   color: var(--ink);
+}
+
+/* You can press what's behind a box while it's still closing. */
+dialog:not([open]) {
+  pointer-events: none;
 }
 
 dialog::backdrop {
@@ -575,6 +660,61 @@ dialog::backdrop {
     padding-bottom: max(14px, env(safe-area-inset-bottom));
     border-width: 1px 0 0;
     border-radius: 18px 18px 0 0;
+  }
+}
+
+/* How boxes move. The plain rules are for closing, the [open] ones are for opening, and
+   @starting-style is where opening starts from. Older browsers skip the movement. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog,
+  dialog::backdrop {
+    opacity: 0;
+    transition: opacity 0.14s, translate 0.18s ease-in, display 0.18s allow-discrete, overlay 0.18s allow-discrete;
+  }
+
+  dialog {
+    translate: 0 8px;
+  }
+
+  dialog[open],
+  dialog[open]::backdrop {
+    opacity: 1;
+    transition-duration: 0.18s, 0.3s, 0.3s, 0.3s;
+    transition-timing-function: ease-out, cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  dialog[open] {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    dialog[open],
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+
+    dialog[open] {
+      translate: 0 8px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    #settings,
+    #share-box {
+      opacity: 1;
+      translate: 0 100%;
+    }
+
+    :is(#settings, #share-box)[open] {
+      translate: 0 0;
+    }
+
+    @starting-style {
+      :is(#settings, #share-box)[open] {
+        opacity: 1;
+        translate: 0 100%;
+      }
+    }
   }
 }
 
@@ -647,12 +787,24 @@ button.setting svg {
   margin: 4px auto 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--side);
 }
 
 /* Hide the description while the picture is being drawn. */
 #share-picture:not([src]) {
   color: transparent;
+}
+
+/* Then fade the picture in. */
+@media (prefers-reduced-motion: no-preference) {
+  #share-picture {
+    transition: opacity 0.2s;
+  }
+
+  #share-picture:not([src]) {
+    opacity: 0;
+    transition: none;
+  }
 }
 
 #send-link,
@@ -778,10 +930,24 @@ button.setting svg {
   color: var(--paper);
   font-size: 15px;
   visibility: hidden;
+  pointer-events: none;
 }
 
 #toast.visible {
   visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #toast {
+    opacity: 0;
+    translate: 0 8px;
+    transition: opacity 0.16s, translate 0.2s ease-out, visibility 0.16s;
+  }
+
+  #toast.visible {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 #desktop {
@@ -914,6 +1080,21 @@ button.setting svg {
 
   .show-inbox main {
     display: none;
+  }
+}
+
+/* On phones, the inbox and the email fade in as they swap. */
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  #inbox,
+  main {
+    transition: opacity 0.14s;
+  }
+
+  @starting-style {
+    #inbox,
+    main {
+      opacity: 0;
+    }
   }
 }
 

@@ -210,6 +210,35 @@ function backToTop() {
   document.querySelector('main').scrollTop = 0;
 }
 
+// --- Movement ---
+
+/** False for people who have asked their device for less movement. */
+const canMove = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE = 'cubic-bezier(0.2, 0.9, 0.25, 1)';
+
+/** Makes a change to the subject. If that moves the email up or down, it glides there instead of jumping. */
+function glide(change) {
+  if (!canMove()) return change();
+  const article = document.querySelector('article');
+  const before = article.getBoundingClientRect().top;
+  change();
+  article.getAnimations().filter(({ id }) => id === 'glide').forEach((animation) => animation.cancel());
+  const distance = before - article.getBoundingClientRect().top;
+  if (Math.abs(distance) < 1) return;
+  article.animate({ translate: [`0 ${distance}px`, '0 0'] }, { duration: 220, easing: EASE, id: 'glide' });
+}
+
+/** Slides the inbox down to make room for new emails at the top. */
+function makeRoom(howMany) {
+  const list = $('emails');
+  const room = (list.children[howMany]?.offsetTop ?? 0) - list.children[0].offsetTop;
+  if (!canMove() || !room) return;
+  list.animate(
+    { translate: [`0 ${-room}px`, '0 0'], clipPath: [`inset(${room}px 0 0)`, 'inset(0 0 0)'] },
+    { duration: 240, easing: EASE },
+  );
+}
+
 // --- Retyping the subject line ---
 
 let typingFrame = null;
@@ -227,9 +256,13 @@ function stopTyping() {
 
 /** If the subject is still being typed, skip to the end. Returns true if it was. */
 function finishTyping() {
-  const team = stopTyping();
+  const team = waitingTeam;
   if (!team) return false;
-  receive(team);
+  glide(() => {
+    stopTyping();
+    receive(team);
+  });
+  makeRoom(1);
   showKeepTip();
   return true;
 }
@@ -248,7 +281,7 @@ function typeInto(team) {
   waitingTeam = team;
   addToHistory(team);
   renderControls();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finishTyping();
+  if (!canMove()) return finishTyping();
 
   // Line the two names up. If one is shorter, leave a gap where the extra sponsor goes.
   const before = [...old.brands];
@@ -258,18 +291,28 @@ function typeInto(team) {
   const keys = keystrokes(wordsOf(old, before), wordsOf(team, after));
 
   document.body.classList.add('typing');
-  $('subject').style.minHeight = `${$('subject').offsetHeight}px`; // stops the page jumping
+  $('subject').style.minHeight = `${$('subject').getBoundingClientRect().height}px`; // stops the page jumping
   backToTop();
   const start = performance.now();
+  let shown = null;
   const draw = (now) => {
     const key = keys.findLast(({ time }) => time <= now - start) ?? { words: wordsOf(old, before), at: -1 };
     if (key === keys.at(-1) || !keys.length) return finishTyping();
-    $('subject').replaceChildren(...key.words.flatMap((word, i) => {
+    if (key === shown) { // no new letter yet
+      typingFrame = requestAnimationFrame(draw);
+      return;
+    }
+    shown = key;
+    const redraw = () => $('subject').replaceChildren(...key.words.flatMap((word, i) => {
       const id = before[i - 1];
-      const piece = make(state.held.has(id) ? 'mark' : 'span', word);
+      const isSponsor = i > 0 && i <= before.length;
+      const held = state.held.has(id);
+      const piece = make(held ? 'mark' : 'span', word);
+      if (isSponsor && !held) piece.replaceChildren(make('u', word));
       if (i === key.at) piece.classList.add('cursor');
       return word || i === key.at ? [piece, plainText(' ')] : [];
     }));
+    glide(redraw);
     typingFrame = requestAnimationFrame(draw);
   };
   typingFrame = requestAnimationFrame(draw);
@@ -338,6 +381,7 @@ $('unsubscribe').addEventListener('click', () => {
   finishTyping();
   state.inbox = [...junkMail(3), ...state.inbox].slice(0, INBOX_LIMIT);
   renderInbox();
+  makeRoom(3);
   toast('Done. You’re now subscribed to three more teams.');
 });
 
@@ -385,9 +429,12 @@ $('share').addEventListener('click', async () => {
   $('share-picture').removeAttribute('src');
   $('share-box').showModal();
 
-  picture = releaseImage(release).catch(() => null);
-  const file = await picture;
-  if (!file) return;
+  // Drawing takes a moment, so let the box finish sliding first.
+  const slide = Promise.allSettled($('share-box').getAnimations().map((animation) => animation.finished));
+  const thisPicture = slide.then(() => releaseImage(release)).catch(() => null);
+  picture = thisPicture;
+  const file = await thisPicture;
+  if (!file || thisPicture !== picture) return; // it failed, or Share was opened again since
   URL.revokeObjectURL($('share-picture').src); // forget the last one
   $('share-picture').src = URL.createObjectURL(file);
 });
@@ -417,12 +464,25 @@ $('copy').addEventListener('click', () => {
   copy(releaseAsText(state.open.release, linkTo(state.open.team)), 'Email text copied');
 });
 
+let playing = null;
+function showPlaying(isPlaying) {
+  if (!isPlaying) playing = null;
+  $('radio').classList.toggle('playing', isPlaying);
+  $('radio').lastChild.textContent = isPlaying ? ' Stop team radio' : ' Play team radio';
+}
+
 if ('speechSynthesis' in window) {
   $('radio').addEventListener('click', () => {
     finishTyping();
+    const wasPlaying = $('radio').classList.contains('playing');
     speechSynthesis.cancel();
+    showPlaying(false);
+    if (wasPlaying) return; // a second press stops it
     const line = new SpeechSynthesisUtterance(`It’s lights out, and away goes ${teamName(state.open.team)}!`);
     line.rate = 0.9; // a little slower than normal, so long names are easy to follow
+    playing = line; // some browsers forget to say it ended unless we keep hold of it
+    line.onend = line.onerror = () => { if (playing === line) showPlaying(false); };
+    showPlaying(true);
     speechSynthesis.speak(line);
   });
 } else {
@@ -480,6 +540,8 @@ for (const dialog of document.querySelectorAll('dialog')) {
     if (event.target === dialog && !inside) dialog.close();
   });
 }
+
+addEventListener('touchstart', () => {}, { passive: true }); // iPhones only show a press if something listens for touches
 
 // --- Start ---
 
