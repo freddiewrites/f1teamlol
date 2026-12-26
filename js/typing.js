@@ -10,11 +10,16 @@ export const LONGEST_TYPING = 2000; // long names speed up so nobody has to wait
 /**
  * Both names are lists of words with matching positions, such as
  * ['Scuderia', 'Greggs', 'HSBC', 'Racing']. An empty string means nothing goes there.
+ * held lists the positions of the words to leave alone: the sponsors somebody is keeping. Any other word
+ * is retyped even if the new name has it too, so it isn't left floating while the rest changes. The
+ * exception is the start of the name, such as "Scuderia", because you'd stop deleting when you got there.
  * Returns a list of { words, at, time, typing }: what to show, which word the cursor is in, when, and
  * whether it's typing the new name (true) or still rubbing out the old one (false).
  */
-export function keystrokes(from, to) {
-  const changing = from.map((_, i) => i).filter((i) => from[i] !== to[i]);
+export function keystrokes(from, to, held = []) {
+  const firstChange = from.findIndex((word, i) => word !== to[i]);
+  if (firstChange === -1) return [];
+  const changing = from.map((_, i) => i).filter((i) => i >= firstChange && !held.includes(i));
   const words = [...from];
   const keys = [];
   let time = 0;

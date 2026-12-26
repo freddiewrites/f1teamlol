@@ -308,7 +308,8 @@ function typeInto(team) {
   if (after.length < before.length) after.splice(leavingPosition(before, [...state.held]), 0, null);
   const from = wordsOf(old, before);
   const to = wordsOf(team, after);
-  const keys = keystrokes(from, to);
+  const held = before.flatMap((id, i) => (state.held.has(id) ? [i + 1] : [])); // the first word is before the sponsors
+  const keys = keystrokes(from, to, held);
 
   document.body.classList.add('typing');
   backToTop();
