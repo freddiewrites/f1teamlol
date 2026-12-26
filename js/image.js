@@ -4,6 +4,13 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const MARGIN = 72;
 
+// The line at the bottom, in pieces so the address can be bold.
+const SMALL_PRINT = [
+  ['Anyone can start a team at ', 400, '#646872'],
+  ['manysponsors.com', 600, '#1b1d21'],
+  ['. That’s how this one happened.', 400, '#646872'],
+];
+
 function wrap(context, text, maxWidth) {
   const lines = [''];
   for (const word of text.split(' ')) {
@@ -52,9 +59,11 @@ export async function releaseImage({ name, headline, sender, badge, color, recip
 
   context.fillStyle = '#e3e5e9';
   context.fillRect(MARGIN, 558, WIDTH - MARGIN * 2, 2);
-  write('This email is a parody. Not a real team, sadly.', MARGIN, 598, '400 24px', '#646872');
-  context.textAlign = 'right';
-  write('manysponsors.com', WIDTH - MARGIN, 598, '600 24px', '#1b1d21');
+  let x = MARGIN;
+  for (const [text, weight, fill] of SMALL_PRINT) {
+    write(text, x, 598, `${weight} 25px`, fill);
+    x += context.measureText(text).width;
+  }
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   return new File([blob], 'announcement.png', { type: 'image/png' });
