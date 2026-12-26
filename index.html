@@ -39,6 +39,13 @@
     "./js/typing.js": "./js/typing.js?v=cc6c9ccb"
   } }
   </script>
+  <!-- Fetch the scripts all at once. These have to come after the list above, or some browsers ignore it. -->
+  <link rel="modulepreload" href="js/abbreviations.js?v=cc6c9ccb">
+  <link rel="modulepreload" href="js/brands.js?v=cc6c9ccb">
+  <link rel="modulepreload" href="js/generator.js?v=cc6c9ccb">
+  <link rel="modulepreload" href="js/image.js?v=cc6c9ccb">
+  <link rel="modulepreload" href="js/release.js?v=cc6c9ccb">
+  <link rel="modulepreload" href="js/typing.js?v=cc6c9ccb">
   <script type="module" src="js/app.js?v=cc6c9ccb"></script>
   <noscript><style>nav, main, header button { display: none !important; }</style></noscript>
 </head>
