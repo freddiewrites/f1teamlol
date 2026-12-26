@@ -355,49 +355,56 @@ async function openShareMenu(content) {
 
 const hasShareMenu = () => Boolean(navigator.share) && isTouch();
 
-/** Some browsers have a share menu that only takes text, so ask before attaching a picture. */
+/** Some browsers have a share menu that can't take a picture, so ask before offering it. */
 const canSharePictures = () =>
   hasShareMenu() && Boolean(navigator.canShare?.({ files: [new File([''], 'test.png', { type: 'image/png' })] }));
 
-let picture = null; // the picture of the email being forwarded, once it's ready
-let note = ''; // the note going with it
+let picture = null; // the picture of the open email, once it's ready
+let note = ''; // the note your friend sees when they open the link
 
-// Phones go straight to the share menu. Everything else gets a box with something to copy.
 $('share').addEventListener('click', async () => {
   finishTyping();
-  const { team, release } = state.open;
+  const { release } = state.open;
   note = randomNote(note);
-  picture = releaseImage(release).catch(() => null);
-  const url = linkTo(team, note);
-  const text = `${note}\n\nFwd: ${release.name} ${release.headline}`;
 
-  if (hasShareMenu()) {
-    const file = canSharePictures() && await picture;
-    // The picture already shows the name. Apps are more likely to keep the link if it's part of the text.
-    const content = file ? { files: [file], text: `${note}\n${url}` } : { text, url };
-    if (await openShareMenu(content)) return;
-  }
-  $('share-text').textContent = `${text}\n${url}`;
+  // Phones send things with their share menu. Computers copy and save instead.
+  $('send-link').textContent = hasShareMenu() ? 'Send the link' : 'Copy the link';
+  $('send-picture').textContent = canSharePictures() ? 'Send the picture' : 'Save the picture';
+  $('copy').hidden = hasShareMenu();
+  $('share-picture').alt = `${release.name} ${release.headline}`;
+  $('share-picture').removeAttribute('src');
   $('share-box').showModal();
+
+  picture = releaseImage(release).catch(() => null);
+  const file = await picture;
+  if (!file) return;
+  URL.revokeObjectURL($('share-picture').src); // forget the last one
+  $('share-picture').src = URL.createObjectURL(file);
 });
 
-$('send').addEventListener('click', () => {
+// Send one thing at a time. An iPhone names its share menu after whatever is in it, and with
+// a picture and a link together it just says "Image".
+$('send-link').addEventListener('click', async () => {
   $('share-box').close();
-  copy($('share-text').textContent, 'Copied. Now paste it to a friend.');
+  const { team, release } = state.open;
+  const url = linkTo(team, note);
+  if (hasShareMenu() && await openShareMenu({ title: release.name, url })) return;
+  copy(url, 'Link copied. Now paste it to a friend.');
+});
+
+$('send-picture').addEventListener('click', async () => {
+  $('share-box').close();
+  const file = await picture;
+  if (!file) return toast('Couldn’t make the picture. Please try again.');
+  if (canSharePictures() && await openShareMenu({ files: [file] })) return;
+  const url = URL.createObjectURL(file);
+  make('a', '', { href: url, download: file.name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 });
 
 $('copy').addEventListener('click', () => {
   $('share-box').close();
   copy(releaseAsText(state.open.release, linkTo(state.open.team)), 'Email text copied');
-});
-
-$('picture').addEventListener('click', async () => {
-  $('share-box').close();
-  const file = await picture;
-  if (!file) return toast('Couldn’t make the picture. Please try again.');
-  const url = URL.createObjectURL(file);
-  make('a', '', { href: url, download: file.name }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 });
 
 if ('speechSynthesis' in window) {
