@@ -4,6 +4,25 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const MARGIN = 72;
 
+const ADDRESS = /(manysponsors\.com)/; // shown in bold
+
+// The line at the bottom of the shared picture, picked at random. It has to fit on one line.
+export const SMALL_PRINT = [
+  'Anyone can start a team at manysponsors.com. That’s how this one happened.',
+  'Teams are formed at manysponsors.com, where nobody asks to see the money.',
+  'If you’ve received this in error, you may be owed a team at manysponsors.com.',
+  'This name was made at manysponsors.com. The stewards let anyone have a go.',
+  'Drivers unhappy with this name can make another at manysponsors.com.',
+];
+
+/** Picks the small print for a picture. Pass in the last one to avoid repeating it. */
+export function randomSmallPrint(last = '', random = Math.random) {
+  const choices = SMALL_PRINT.filter((line) => line !== last);
+  return choices[Math.floor(random() * choices.length)];
+}
+
+let smallPrint = ''; // the last one used
+
 function wrap(context, text, maxWidth) {
   const lines = [''];
   for (const word of text.split(' ')) {
@@ -14,8 +33,9 @@ function wrap(context, text, maxWidth) {
   return lines;
 }
 
-/** Returns a PNG file of the email. */
+/** Returns a PNG file of the email, with a line of small print at the bottom. */
 export async function releaseImage({ name, headline, sender, badge, color, recipients }) {
+  smallPrint = randomSmallPrint(smallPrint);
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -52,9 +72,12 @@ export async function releaseImage({ name, headline, sender, badge, color, recip
 
   context.fillStyle = '#e3e5e9';
   context.fillRect(MARGIN, 558, WIDTH - MARGIN * 2, 2);
-  write('This email is a parody. Not a real team, sadly.', MARGIN, 598, '400 24px', '#646872');
-  context.textAlign = 'right';
-  write('manysponsors.com', WIDTH - MARGIN, 598, '600 24px', '#1b1d21');
+  let x = MARGIN;
+  for (const text of smallPrint.split(ADDRESS)) {
+    if (ADDRESS.test(text)) write(text, x, 598, '600 25px', '#1b1d21');
+    else write(text, x, 598, '400 25px', '#646872');
+    x += context.measureText(text).width;
+  }
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   return new File([blob], 'announcement.png', { type: 'image/png' });

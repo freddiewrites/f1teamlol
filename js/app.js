@@ -117,6 +117,10 @@ function showKeepTip() {
 
 // --- Drawing the page ---
 
+// Only give append() and replaceChildren() elements, or text made with createTextNode(), never plain
+// text. Some ad blockers swap in their own append(), which breaks on plain text. That stops this
+// whole file, and the page is blank.
+
 /** Makes an element with some text and attributes in one go. */
 function make(tag, text = '', attributes = {}) {
   const element = document.createElement(tag);
@@ -125,14 +129,19 @@ function make(tag, text = '', attributes = {}) {
   return element;
 }
 
+const plainText = (text) => document.createTextNode(text);
+
 function renderSubject({ team, release }) {
-  const pieces = nameParts(team).map((part) => (part.type === 'word'
-    ? make('span', part.text)
-    : make('button', part.text, {
+  const pieces = nameParts(team).map((part) => {
+    if (part.type === 'word') return make('span', part.text);
+    const button = make('button', '', {
       type: 'button', 'data-keep': part.id, 'aria-pressed': state.held.has(part.id), title: 'Keep this sponsor',
-    })));
+    });
+    button.append(make('u', part.text));
+    return button;
+  });
   // Spaces between the pieces let the subject wrap and copy like normal text.
-  $('subject').replaceChildren(...pieces.flatMap((piece) => [piece, ' ']), release.headline);
+  $('subject').replaceChildren(...pieces.flatMap((piece) => [piece, plainText(' ')]), plainText(release.headline));
 }
 
 function renderMessage({ release, time, note }) {
@@ -259,7 +268,7 @@ function typeInto(team) {
       const id = before[i - 1];
       const piece = make(state.held.has(id) ? 'mark' : 'span', word);
       if (i === key.at) piece.classList.add('cursor');
-      return word || i === key.at ? [piece, ' '] : [];
+      return word || i === key.at ? [piece, plainText(' ')] : [];
     }));
     typingFrame = requestAnimationFrame(draw);
   };
@@ -277,11 +286,12 @@ $('another').addEventListener('click', () => {
 });
 
 $('subject').addEventListener('click', (event) => {
-  const id = event.target.dataset?.keep;
-  if (!id) return;
+  const button = event.target.closest('[data-keep]');
+  if (!button) return;
+  const id = button.dataset.keep;
   if (!state.held.delete(id)) state.held.add(id);
   rememberKeeping();
-  event.target.setAttribute('aria-pressed', state.held.has(id));
+  button.setAttribute('aria-pressed', state.held.has(id));
   renderControls();
 });
 

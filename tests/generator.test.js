@@ -6,6 +6,7 @@ import {
 } from '../js/generator.js';
 import { AVOID_ALONE, AVOID_ANYWHERE, badgeFor, isUnfortunate, shortCode } from '../js/abbreviations.js';
 import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from '../js/release.js';
+import { randomSmallPrint, SMALL_PRINT } from '../js/image.js';
 import { keystrokes, LONGEST_TYPING } from '../js/typing.js';
 
 // Same "random" numbers every run, so a failure can be repeated.
@@ -175,6 +176,19 @@ test('forwarding picks a different note each time, and never a retired one', () 
     assert.ok(NOTES.includes(note) && note !== last && note !== 'Is this legal?', note);
     last = note;
   }
+});
+
+test('the picture gets different small print each time, and it always has the address', () => {
+  assert.ok(SMALL_PRINT.every((line) => line.includes('manysponsors.com')));
+  const seen = new Set();
+  let last = '';
+  for (let i = 0; i < 300; i++) {
+    const line = randomSmallPrint(last);
+    assert.ok(SMALL_PRINT.includes(line) && line !== last, line);
+    seen.add(line);
+    last = line;
+  }
+  assert.equal(seen.size, SMALL_PRINT.length);
 });
 
 test('the commentator line uses the units for the region', () => {

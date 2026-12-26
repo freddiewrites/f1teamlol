@@ -255,11 +255,16 @@ h1 button {
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
-  text-decoration: underline dotted 2px;
-  text-decoration-color: var(--edge);
-  text-underline-offset: 0.2em;
   touch-action: manipulation; /* quick taps shouldn't zoom the page on a phone */
   -webkit-tap-highlight-color: transparent; /* no gray flash in Safari: the highlight is enough */
+}
+
+/* A border rather than a real underline, because browsers fit a border's dots to its width. A real
+   underline can stop partway through a dot. */
+h1 button u,
+.sample-name u {
+  border-bottom: 2px dotted var(--edge);
+  text-decoration: none;
 }
 
 /* The margin cancels out the padding, so the words around it don't move. */
@@ -270,13 +275,15 @@ mark {
   border-radius: 5px;
   background: var(--mark);
   color: var(--mark-ink);
-  text-decoration: none;
+}
+
+h1 button[aria-pressed="true"] u {
+  border-color: transparent;
 }
 
 @media (hover: hover) {
-  h1 button:hover {
-    text-decoration-style: solid;
-    text-decoration-color: currentColor;
+  h1 button[aria-pressed="false"]:hover u {
+    border-bottom: 2px solid;
   }
 }
 
@@ -724,11 +731,6 @@ button.setting svg {
   font-size: 23px;
   font-weight: 600;
   letter-spacing: -0.018em;
-}
-
-.sample-name u {
-  text-decoration: underline dotted 2px var(--edge);
-  text-underline-offset: 0.2em;
 }
 
 .sample {
