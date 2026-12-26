@@ -509,7 +509,7 @@ footer button {
 }
 
 #another,
-#send {
+#send-link {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
@@ -557,15 +557,18 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-/* The settings: a panel at the bottom of a phone, or a small box above the button on bigger screens. */
-
-#settings {
-  width: 100%;
-  max-width: none;
-  margin: auto 0 0;
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
-  border-width: 1px 0 0;
-  border-radius: 18px 18px 0 0;
+/* The settings and sharing slide in at the bottom of a phone. On bigger screens the settings
+   open above their button, and sharing opens in the middle. */
+@media (max-width: 860px) {
+  #settings,
+  #share-box {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+  }
 }
 
 /* Lighter than usual, so you can watch the name change. */
@@ -612,8 +615,6 @@ button.setting svg {
     margin: 0;
     inset: auto max(12px, var(--right) - 180px) var(--bottom) auto;
     padding-bottom: 4px;
-    border-width: 1px;
-    border-radius: 16px;
     box-shadow: 0 12px 40px rgb(0 0 0 / 0.2);
   }
 
@@ -624,21 +625,30 @@ button.setting svg {
 
 /* "Share with a friend" */
 
-#share-box {
-  width: min(480px, 100% - 24px);
+@media (min-width: 861px) {
+  #share-box {
+    width: 480px;
+  }
 }
 
-#share-text {
-  margin-bottom: 20px;
-  padding: 12px 16px;
+#share-picture {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 4px auto 16px;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--side);
-  line-height: 1.5;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
+  background: #ffffff;
 }
 
-#send {
+/* Hide the description while the picture is being drawn. */
+#share-picture:not([src]) {
+  color: transparent;
+}
+
+#send-link,
+#send-picture {
   width: 100%;
   min-height: 48px;
   border-radius: 24px;
@@ -646,15 +656,13 @@ button.setting svg {
   font-weight: 600;
 }
 
-.other-ways {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-around;
-  padding-top: 8px;
+#send-picture {
+  margin-top: 10px;
 }
 
-.other-ways button {
-  padding: 0 8px;
+#copy {
+  display: block;
+  margin: 6px auto 0;
   border: 0;
   color: var(--quiet);
   text-decoration: underline;

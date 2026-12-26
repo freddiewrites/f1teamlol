@@ -22,18 +22,18 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <!-- "npm run stamp" writes the versions (?v=) below, so nobody gets a mix of old and new files. -->
-  <link rel="stylesheet" href="styles.css?v=2c42f85f">
+  <link rel="stylesheet" href="styles.css?v=b3f40d10">
   <script type="importmap">
   { "imports": {
-    "./js/abbreviations.js": "./js/abbreviations.js?v=2c42f85f",
-    "./js/brands.js": "./js/brands.js?v=2c42f85f",
-    "./js/generator.js": "./js/generator.js?v=2c42f85f",
-    "./js/image.js": "./js/image.js?v=2c42f85f",
-    "./js/release.js": "./js/release.js?v=2c42f85f",
-    "./js/typing.js": "./js/typing.js?v=2c42f85f"
+    "./js/abbreviations.js": "./js/abbreviations.js?v=b3f40d10",
+    "./js/brands.js": "./js/brands.js?v=b3f40d10",
+    "./js/generator.js": "./js/generator.js?v=b3f40d10",
+    "./js/image.js": "./js/image.js?v=b3f40d10",
+    "./js/release.js": "./js/release.js?v=b3f40d10",
+    "./js/typing.js": "./js/typing.js?v=b3f40d10"
   } }
   </script>
-  <script type="module" src="js/app.js?v=2c42f85f"></script>
+  <script type="module" src="js/app.js?v=b3f40d10"></script>
   <noscript><style>nav, main, header button { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -113,12 +113,10 @@
       <h2 id="share-title" tabindex="-1" autofocus>Share with a friend</h2>
       <button class="close" type="button">Close</button>
     </div>
-    <p id="share-text"></p>
-    <button id="send" type="button">Copy it</button>
-    <div class="other-ways">
-      <button id="picture" type="button">Save as a picture</button>
-      <button id="copy" type="button">Copy the full email</button>
-    </div>
+    <img id="share-picture" width="1200" height="630" alt="">
+    <button id="send-link" type="button"></button>
+    <button id="send-picture" type="button"></button>
+    <button id="copy" type="button">Copy the full email</button>
   </dialog>
 
   <dialog id="settings" aria-labelledby="settings-title">
