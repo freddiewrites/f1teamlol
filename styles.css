@@ -258,12 +258,15 @@ h1 button {
   text-decoration: underline dotted 2px;
   text-decoration-color: var(--edge);
   text-underline-offset: 0.2em;
+  touch-action: manipulation; /* quick taps shouldn't zoom the page on a phone */
+  -webkit-tap-highlight-color: transparent; /* no gray flash in Safari: the highlight is enough */
 }
 
+/* The margin cancels out the padding, so the words around it don't move. */
 h1 button[aria-pressed="true"],
 mark {
-  padding: 0 0.16em;
-  margin: 0 -0.04em;
+  padding: 0 0.1em;
+  margin: 0 -0.1em;
   border-radius: 5px;
   background: var(--mark);
   color: var(--mark-ink);
