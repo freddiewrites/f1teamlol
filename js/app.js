@@ -250,7 +250,6 @@ function stopTyping() {
   waitingTeam = null;
   cancelAnimationFrame(typingFrame);
   document.body.classList.remove('typing');
-  $('subject').style.minHeight = '';
   return team;
 }
 
@@ -275,6 +274,25 @@ const wordsOf = (team, ids) => [
   writeRelease(team).headline,
 ];
 
+/**
+ * Shows the subject partway through typing. The letters that aren't there yet still take up their
+ * space, invisibly. So every word starts out on the right line instead of jumping down to it later.
+ */
+function renderTyping({ words, at }, fullWords, sponsors) {
+  $('subject').replaceChildren(...fullWords.flatMap((full, i) => {
+    if (!full) return [];
+    const word = words[i];
+    const isSponsor = i > 0 && i <= sponsors.length;
+    const held = state.held.has(sponsors[i - 1]);
+    const piece = make(held ? 'mark' : 'span');
+    if (isSponsor) piece.classList.add('sponsor');
+    piece.append(make(isSponsor && !held ? 'u' : 'span', word));
+    if (i === at) piece.append(make('span', '', { class: 'cursor' }));
+    if (word !== full) piece.append(make('span', full.slice(word.length), { class: 'untyped' }));
+    return [piece, plainText(' ')];
+  }));
+}
+
 /** Rubs out the sponsors that are leaving and types in the new ones, then delivers the email. */
 function typeInto(team) {
   const old = state.open.team;
@@ -288,31 +306,25 @@ function typeInto(team) {
   const after = [...team.brands];
   if (after.length > before.length) before.push(null);
   if (after.length < before.length) after.splice(leavingPosition(before, [...state.held]), 0, null);
-  const keys = keystrokes(wordsOf(old, before), wordsOf(team, after));
+  const from = wordsOf(old, before);
+  const to = wordsOf(team, after);
+  const keys = keystrokes(from, to);
 
   document.body.classList.add('typing');
-  $('subject').style.minHeight = `${$('subject').getBoundingClientRect().height}px`; // stops the page jumping
   backToTop();
   const start = performance.now();
   let shown = null;
   const draw = (now) => {
-    const key = keys.findLast(({ time }) => time <= now - start) ?? { words: wordsOf(old, before), at: -1 };
-    if (key === keys.at(-1) || !keys.length) return finishTyping();
-    if (key === shown) { // no new letter yet
-      typingFrame = requestAnimationFrame(draw);
+    const key = keys.findLast(({ time }) => time <= now - start);
+    if (key === keys.at(-1)) { // also true if there was nothing to type
+      finishTyping();
+      if (key?.at === to.length - 1) $('subject').append(make('span', '', { class: 'cursor leaving' }));
       return;
     }
-    shown = key;
-    const redraw = () => $('subject').replaceChildren(...key.words.flatMap((word, i) => {
-      const id = before[i - 1];
-      const isSponsor = i > 0 && i <= before.length;
-      const held = state.held.has(id);
-      const piece = make(held ? 'mark' : 'span', word);
-      if (isSponsor && !held) piece.replaceChildren(make('u', word));
-      if (i === key.at) piece.classList.add('cursor');
-      return word || i === key.at ? [piece, plainText(' ')] : [];
-    }));
-    glide(redraw);
+    if (key && key !== shown) { // there's a new letter
+      shown = key;
+      glide(() => renderTyping(key, key.typing ? to : from, before));
+    }
     typingFrame = requestAnimationFrame(draw);
   };
   typingFrame = requestAnimationFrame(draw);

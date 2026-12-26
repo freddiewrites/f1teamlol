@@ -348,9 +348,33 @@ h1 button[aria-pressed="true"] u {
   }
 }
 
-/* The text cursor while the subject is retyped */
-.cursor {
-  box-shadow: 2px 0 var(--accent);
+/* The text cursor while the subject is retyped. It takes up no space, so it can't move the letters. */
+.cursor::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 1.28em;
+  background: var(--accent);
+}
+
+/* It waits a moment after the last letter, then fades. */
+.cursor.leaving {
+  animation: leave 0.2s 0.35s forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+.untyped {
+  visibility: hidden;
+}
+
+/* While typing, sponsors wrap the way the finished ones do, which are buttons. */
+.sponsor {
+  display: inline-block;
 }
 
 article {

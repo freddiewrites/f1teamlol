@@ -10,17 +10,19 @@ export const LONGEST_TYPING = 2000; // long names speed up so nobody has to wait
 /**
  * Both names are lists of words with matching positions, such as
  * ['Scuderia', 'Greggs', 'HSBC', 'Racing']. An empty string means nothing goes there.
- * Returns a list of { words, at, time }: what to show, which word the cursor is in, and when.
+ * Returns a list of { words, at, time, typing }: what to show, which word the cursor is in, when, and
+ * whether it's typing the new name (true) or still rubbing out the old one (false).
  */
 export function keystrokes(from, to) {
   const changing = from.map((_, i) => i).filter((i) => from[i] !== to[i]);
   const words = [...from];
   const keys = [];
   let time = 0;
+  let typing = false;
   const press = (at, text, wait) => {
     words[at] = text;
     time += wait;
-    keys.push({ words: [...words], at, time });
+    keys.push({ words: [...words], at, time, typing });
   };
 
   // Rub out from the end, as you would with the delete key.
@@ -28,6 +30,7 @@ export function keystrokes(from, to) {
     while (words[i]) press(i, words[i].slice(0, -1), RUB_OUT);
   }
   time += PAUSE;
+  typing = true;
   for (const i of changing) {
     for (let length = 1; length <= to[i].length; length++) {
       // Slightly uneven gaps feel more like a person typing.

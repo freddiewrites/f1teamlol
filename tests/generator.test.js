@@ -226,6 +226,9 @@ test('typing changes only the words that are different, and ends on the new name
   for (const { words } of keys) assert.deepEqual([words[1], words[3]], ['Greggs', 'Racing']);
   assert.ok(keys.some(({ words }) => words[0] === '' && words[2] === ''));
   assert.deepEqual(keys.at(-1).words, to);
+  // It rubs out bits of the old name first, then types bits of the new one.
+  for (const { words, typing } of keys) words.forEach((word, i) => assert.ok((typing ? to : from)[i].startsWith(word)));
+  assert.deepEqual([keys[0].typing, keys.at(-1).typing], [false, true]);
   assert.deepEqual(keystrokes(to, to), []);
 });
 
