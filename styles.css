@@ -643,6 +643,7 @@ button.setting svg {
   width: 100%;
   max-width: 520px;
   height: auto;
+  aspect-ratio: 1200 / 630; /* Safari doesn't save space for a picture that isn't ready, so the box would jump */
   margin: 4px auto 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
