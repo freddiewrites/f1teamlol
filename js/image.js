@@ -4,6 +4,8 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const MARGIN = 72;
 
+const ADDRESS = /(manysponsors\.com)/; // shown in bold
+
 function wrap(context, text, maxWidth) {
   const lines = [''];
   for (const word of text.split(' ')) {
@@ -14,8 +16,8 @@ function wrap(context, text, maxWidth) {
   return lines;
 }
 
-/** Returns a PNG file of the email. */
-export async function releaseImage({ name, headline, sender, badge, color, recipients }) {
+/** Returns a PNG file of the email, with a line of small print at the bottom. */
+export async function releaseImage({ name, headline, sender, badge, color, recipients }, smallPrint) {
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -52,9 +54,12 @@ export async function releaseImage({ name, headline, sender, badge, color, recip
 
   context.fillStyle = '#e3e5e9';
   context.fillRect(MARGIN, 558, WIDTH - MARGIN * 2, 2);
-  write('This email is a parody. Not a real team, sadly.', MARGIN, 598, '400 24px', '#646872');
-  context.textAlign = 'right';
-  write('manysponsors.com', WIDTH - MARGIN, 598, '600 24px', '#1b1d21');
+  let x = MARGIN;
+  for (const text of smallPrint.split(ADDRESS)) {
+    if (ADDRESS.test(text)) write(text, x, 598, '600 25px', '#1b1d21');
+    else write(text, x, 598, '400 25px', '#646872');
+    x += context.measureText(text).width;
+  }
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   return new File([blob], 'announcement.png', { type: 'image/png' });

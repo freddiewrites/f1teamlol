@@ -5,7 +5,7 @@ import {
 } from './generator.js';
 import { BRANDS_BY_ID } from './brands.js';
 import { releaseImage } from './image.js';
-import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from './release.js';
+import { NOTES, noteFromQuery, randomNote, randomSmallPrint, releaseAsText, writeRelease } from './release.js';
 import { keystrokes } from './typing.js';
 
 const $ = (id) => document.getElementById(id);
@@ -118,9 +118,9 @@ function showKeepTip() {
 // --- Drawing the page ---
 
 /** Makes an element with some text and attributes in one go. */
-function make(tag, text = '', attributes = {}) {
+function make(tag, content = '', attributes = {}) {
   const element = document.createElement(tag);
-  element.textContent = text;
+  element.append(content);
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
   return element;
 }
@@ -128,7 +128,7 @@ function make(tag, text = '', attributes = {}) {
 function renderSubject({ team, release }) {
   const pieces = nameParts(team).map((part) => (part.type === 'word'
     ? make('span', part.text)
-    : make('button', part.text, {
+    : make('button', make('u', part.text), {
       type: 'button', 'data-keep': part.id, 'aria-pressed': state.held.has(part.id), title: 'Keep this sponsor',
     })));
   // Spaces between the pieces let the subject wrap and copy like normal text.
@@ -277,11 +277,12 @@ $('another').addEventListener('click', () => {
 });
 
 $('subject').addEventListener('click', (event) => {
-  const id = event.target.dataset?.keep;
-  if (!id) return;
+  const button = event.target.closest('[data-keep]');
+  if (!button) return;
+  const id = button.dataset.keep;
   if (!state.held.delete(id)) state.held.add(id);
   rememberKeeping();
-  event.target.setAttribute('aria-pressed', state.held.has(id));
+  button.setAttribute('aria-pressed', state.held.has(id));
   renderControls();
 });
 
@@ -361,11 +362,13 @@ const canSharePictures = () =>
 
 let picture = null; // the picture of the open email, once it's ready
 let note = ''; // the note your friend sees when they open the link
+let smallPrint = ''; // the line at the bottom of the picture
 
 $('share').addEventListener('click', async () => {
   finishTyping();
   const { release } = state.open;
   note = randomNote(note);
+  smallPrint = randomSmallPrint(smallPrint);
 
   // Phones send things with their share menu. Computers copy and save instead.
   $('send-link').textContent = hasShareMenu() ? 'Send the link' : 'Copy the link';
@@ -375,7 +378,7 @@ $('share').addEventListener('click', async () => {
   $('share-picture').removeAttribute('src');
   $('share-box').showModal();
 
-  picture = releaseImage(release).catch(() => null);
+  picture = releaseImage(release, smallPrint).catch(() => null);
   const file = await picture;
   if (!file) return;
   URL.revokeObjectURL($('share-picture').src); // forget the last one
