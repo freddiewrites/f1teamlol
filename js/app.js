@@ -5,7 +5,7 @@ import {
 } from './generator.js';
 import { BRANDS_BY_ID } from './brands.js';
 import { releaseImage } from './image.js';
-import { NOTES, noteFromQuery, randomNote, releaseAsText, writeRelease } from './release.js';
+import { NOTES, noteFromQuery, randomNote, randomSmallPrint, releaseAsText, writeRelease } from './release.js';
 import { keystrokes } from './typing.js';
 
 const $ = (id) => document.getElementById(id);
@@ -361,11 +361,13 @@ const canSharePictures = () =>
 
 let picture = null; // the picture of the open email, once it's ready
 let note = ''; // the note your friend sees when they open the link
+let smallPrint = ''; // the line at the bottom of the picture
 
 $('share').addEventListener('click', async () => {
   finishTyping();
   const { release } = state.open;
   note = randomNote(note);
+  smallPrint = randomSmallPrint(smallPrint);
 
   // Phones send things with their share menu. Computers copy and save instead.
   $('send-link').textContent = hasShareMenu() ? 'Send the link' : 'Copy the link';
@@ -375,7 +377,7 @@ $('share').addEventListener('click', async () => {
   $('share-picture').removeAttribute('src');
   $('share-box').showModal();
 
-  picture = releaseImage(release).catch(() => null);
+  picture = releaseImage(release, smallPrint).catch(() => null);
   const file = await picture;
   if (!file) return;
   URL.revokeObjectURL($('share-picture').src); // forget the last one

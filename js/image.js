@@ -4,12 +4,7 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const MARGIN = 72;
 
-// The line at the bottom, in pieces so the address can be bold.
-const SMALL_PRINT = [
-  ['Anyone can start a team at ', 400, '#646872'],
-  ['manysponsors.com', 600, '#1b1d21'],
-  ['. That’s how this one happened.', 400, '#646872'],
-];
+const ADDRESS = /(manysponsors\.com)/; // shown in bold
 
 function wrap(context, text, maxWidth) {
   const lines = [''];
@@ -21,8 +16,8 @@ function wrap(context, text, maxWidth) {
   return lines;
 }
 
-/** Returns a PNG file of the email. */
-export async function releaseImage({ name, headline, sender, badge, color, recipients }) {
+/** Returns a PNG file of the email, with a line of small print at the bottom. */
+export async function releaseImage({ name, headline, sender, badge, color, recipients }, smallPrint) {
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -60,8 +55,9 @@ export async function releaseImage({ name, headline, sender, badge, color, recip
   context.fillStyle = '#e3e5e9';
   context.fillRect(MARGIN, 558, WIDTH - MARGIN * 2, 2);
   let x = MARGIN;
-  for (const [text, weight, fill] of SMALL_PRINT) {
-    write(text, x, 598, `${weight} 25px`, fill);
+  for (const text of smallPrint.split(ADDRESS)) {
+    if (ADDRESS.test(text)) write(text, x, 598, '600 25px', '#1b1d21');
+    else write(text, x, 598, '400 25px', '#646872');
     x += context.measureText(text).width;
   }
 
