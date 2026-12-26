@@ -118,9 +118,9 @@ function showKeepTip() {
 // --- Drawing the page ---
 
 /** Makes an element with some text and attributes in one go. */
-function make(tag, text = '', attributes = {}) {
+function make(tag, content = '', attributes = {}) {
   const element = document.createElement(tag);
-  element.textContent = text;
+  element.append(content);
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
   return element;
 }
@@ -128,7 +128,7 @@ function make(tag, text = '', attributes = {}) {
 function renderSubject({ team, release }) {
   const pieces = nameParts(team).map((part) => (part.type === 'word'
     ? make('span', part.text)
-    : make('button', part.text, {
+    : make('button', make('u', part.text), {
       type: 'button', 'data-keep': part.id, 'aria-pressed': state.held.has(part.id), title: 'Keep this sponsor',
     })));
   // Spaces between the pieces let the subject wrap and copy like normal text.
@@ -277,11 +277,12 @@ $('another').addEventListener('click', () => {
 });
 
 $('subject').addEventListener('click', (event) => {
-  const id = event.target.dataset?.keep;
-  if (!id) return;
+  const button = event.target.closest('[data-keep]');
+  if (!button) return;
+  const id = button.dataset.keep;
   if (!state.held.delete(id)) state.held.add(id);
   rememberKeeping();
-  event.target.setAttribute('aria-pressed', state.held.has(id));
+  button.setAttribute('aria-pressed', state.held.has(id));
   renderControls();
 });
 
