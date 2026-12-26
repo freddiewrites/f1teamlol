@@ -219,17 +219,20 @@ test('broken share links are ignored', () => {
   ]) assert.equal(teamFromQuery(query), null, query);
 });
 
-test('typing changes only the words that are different, and ends on the new name', () => {
+test('typing leaves held sponsors alone, retypes the rest, and ends on the new name', () => {
   const from = ['Scuderia', 'Greggs', 'HSBC', 'Racing'];
   const to = ['', 'Greggs', 'Canva', 'Racing'];
-  const keys = keystrokes(from, to);
-  for (const { words } of keys) assert.deepEqual([words[1], words[3]], ['Greggs', 'Racing']);
-  assert.ok(keys.some(({ words }) => words[0] === '' && words[2] === ''));
+  const keys = keystrokes(from, to, [1]);
+  for (const { words } of keys) assert.equal(words[1], 'Greggs');
+  // "Racing" is in both names, but it's still rubbed out rather than left floating.
+  assert.ok(keys.some(({ words }) => words.join('') === 'Greggs'));
   assert.deepEqual(keys.at(-1).words, to);
   // It rubs out bits of the old name first, then types bits of the new one.
   for (const { words, typing } of keys) words.forEach((word, i) => assert.ok((typing ? to : from)[i].startsWith(word)));
   assert.deepEqual([keys[0].typing, keys.at(-1).typing], [false, true]);
   assert.deepEqual(keystrokes(to, to), []);
+  // The start of the name stays if it isn't changing.
+  for (const { words } of keystrokes(from, ['Scuderia', 'Canva', 'KFC', 'Racing'])) assert.equal(words[0], 'Scuderia');
 });
 
 test('typing a very long name still finishes quickly', () => {
