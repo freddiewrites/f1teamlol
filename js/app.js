@@ -481,4 +481,3 @@ $('region').value = first.region;
 state.recent = first.brands;
 state.inbox = junkMail(4, 23);
 receive(first, noteFromQuery(location.search));
-document.querySelector('main').classList.remove('waiting');

@@ -241,10 +241,8 @@ noscript {
   grid-column: 1 / -1;
 }
 
-/* Wait for the first email before showing anything, so the page doesn't jump as it loads.
-   js/app.js takes the class off. Don't use :has() and :empty for this: Safari can miss the change
-   and leave the page blank. */
-main.waiting {
+/* Wait for the first email before showing anything, so the page doesn't jump as it loads. */
+main:has(#subject:empty) {
   visibility: hidden;
 }
 
@@ -261,14 +259,12 @@ h1 button {
   -webkit-tap-highlight-color: transparent; /* no gray flash in Safari: the highlight is enough */
 }
 
-/* A dotted underline that never ends partway through a dot. It's a row of tiny tiles, each with a
-   dot in the middle, and "round" stretches them slightly so that a whole number always fits. */
+/* A border rather than a real underline, because browsers fit a border's dots to its width. A real
+   underline can stop partway through a dot. Drawing the dots with a repeating gradient also works in
+   Chrome, but it left the page blank on an iPhone. */
 h1 button u,
 .sample-name u {
-  padding-bottom: 0.08em;
-  background: linear-gradient(90deg, transparent 25%, var(--edge) 25% 75%, transparent 75%) 0 100% / 4px 2px round no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone; /* a name that wraps gets a full underline on each line */
+  border-bottom: 2px dotted var(--edge);
   text-decoration: none;
 }
 
@@ -283,12 +279,12 @@ mark {
 }
 
 h1 button[aria-pressed="true"] u {
-  background: none;
+  border-color: transparent;
 }
 
 @media (hover: hover) {
   h1 button[aria-pressed="false"]:hover u {
-    background-image: linear-gradient(currentColor, currentColor);
+    border-bottom: 2px solid;
   }
 }
 
