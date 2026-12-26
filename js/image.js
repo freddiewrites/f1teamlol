@@ -1,8 +1,15 @@
-// Makes the picture people can save or share. It looks like the top of the email.
+// Makes the picture people can save or share. It looks like the top of the email in dark mode,
+// whatever the device is set to.
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 const MARGIN = 72;
+
+// The dark mode colors from styles.css
+const PAPER = '#17181b';
+const INK = '#eceef1';
+const QUIET = '#a0a5b0';
+const LINE = '#33363c';
 
 const ADDRESS = /(manysponsors\.com)/; // shown in bold
 
@@ -46,7 +53,7 @@ export async function releaseImage({ name, headline, sender, badge, color, recip
     context.fillText(text, x, y);
   };
 
-  context.fillStyle = '#ffffff';
+  context.fillStyle = PAPER;
   context.fillRect(0, 0, WIDTH, HEIGHT);
 
   // Who it's from
@@ -57,8 +64,8 @@ export async function releaseImage({ name, headline, sender, badge, color, recip
   context.textAlign = 'center';
   write(badge, MARGIN + 38, 116, '600 28px', '#ffffff');
   context.textAlign = 'left';
-  write(sender, MARGIN + 98, 98, '600 28px', '#1b1d21');
-  write(`To: ${recipients}`, MARGIN + 98, 134, '400 25px', '#646872');
+  write(sender, MARGIN + 98, 98, '600 28px', INK);
+  write(`To: ${recipients}`, MARGIN + 98, 134, '400 25px', QUIET);
 
   // The subject, as big as will fit
   let size = 92;
@@ -68,14 +75,14 @@ export async function releaseImage({ name, headline, sender, badge, color, recip
     context.font = `600 ${size}px Inter, sans-serif`;
     lines = wrap(context, `${name} ${headline}`, WIDTH - MARGIN * 2);
   } while (lines.length * size * 1.18 > 340);
-  lines.forEach((line, i) => write(line, MARGIN, 200 + size * 0.85 + i * size * 1.18, `600 ${size}px`, '#1b1d21'));
+  lines.forEach((line, i) => write(line, MARGIN, 200 + size * 0.85 + i * size * 1.18, `600 ${size}px`, INK));
 
-  context.fillStyle = '#e3e5e9';
+  context.fillStyle = LINE;
   context.fillRect(MARGIN, 558, WIDTH - MARGIN * 2, 2);
   let x = MARGIN;
   for (const text of smallPrint.split(ADDRESS)) {
-    if (ADDRESS.test(text)) write(text, x, 598, '600 25px', '#1b1d21');
-    else write(text, x, 598, '400 25px', '#646872');
+    if (ADDRESS.test(text)) write(text, x, 598, '600 25px', INK);
+    else write(text, x, 598, '400 25px', QUIET);
     x += context.measureText(text).width;
   }
 
