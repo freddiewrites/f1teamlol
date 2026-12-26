@@ -372,6 +372,11 @@ h1 button[aria-pressed="true"] u {
   visibility: hidden;
 }
 
+/* Only break lines where js/app.js says to. */
+.fixed-lines {
+  white-space: pre;
+}
+
 /* While typing, sponsors wrap the way the finished ones do, which are buttons. */
 .sponsor {
   display: inline-block;
