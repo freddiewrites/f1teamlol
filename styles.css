@@ -255,19 +255,11 @@ h1 button {
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
+  text-decoration: underline dotted 2px;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
   touch-action: manipulation; /* quick taps shouldn't zoom the page on a phone */
   -webkit-tap-highlight-color: transparent; /* no gray flash in Safari: the highlight is enough */
-}
-
-/* A dotted underline that never ends partway through a dot. It's a row of tiny tiles, each with a
-   dot in the middle, and "round" stretches them slightly so that a whole number always fits. */
-h1 button u,
-.sample-name u {
-  padding-bottom: 0.08em;
-  background: linear-gradient(90deg, transparent 25%, var(--edge) 25% 75%, transparent 75%) 0 100% / 4px 2px round no-repeat;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone; /* a name that wraps gets a full underline on each line */
-  text-decoration: none;
 }
 
 /* The margin cancels out the padding, so the words around it don't move. */
@@ -278,15 +270,13 @@ mark {
   border-radius: 5px;
   background: var(--mark);
   color: var(--mark-ink);
-}
-
-h1 button[aria-pressed="true"] u {
-  background: none;
+  text-decoration: none;
 }
 
 @media (hover: hover) {
-  h1 button[aria-pressed="false"]:hover u {
-    background-image: linear-gradient(currentColor, currentColor);
+  h1 button:hover {
+    text-decoration-style: solid;
+    text-decoration-color: currentColor;
   }
 }
 
@@ -734,6 +724,11 @@ button.setting svg {
   font-size: 23px;
   font-weight: 600;
   letter-spacing: -0.018em;
+}
+
+.sample-name u {
+  text-decoration: underline dotted 2px var(--edge);
+  text-underline-offset: 0.2em;
 }
 
 .sample {
