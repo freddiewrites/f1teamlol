@@ -21,13 +21,16 @@ export function stampedPage() {
   const version = hash.digest('hex').slice(0, 8);
 
   // app.js loads the other scripts by name. An import map tells the browser which address each name means.
-  const lines = scripts
-    .filter((name) => name !== 'app.js')
-    .map((name) => `    "./js/${name}": "./js/${name}?v=${version}"`);
+  const others = scripts.filter((name) => name !== 'app.js');
+  const lines = others.map((name) => `    "./js/${name}": "./js/${name}?v=${version}"`);
   const importMap = `<script type="importmap">\n  { "imports": {\n${lines.join(',\n')}\n  } }\n  </script>`;
+
+  // The browser would only find these after reading app.js. Preloading fetches them all at once.
+  const preloads = others.map((name) => `  <link rel="modulepreload" href="js/${name}?v=${version}">\n`).join('');
 
   return read('index.html')
     .replace(/<script type="importmap">.*?<\/script>/s, importMap)
+    .replace(/(  <link rel="modulepreload"[^\n]*\n)+/, preloads)
     .replace(/(styles\.css|js\/app\.js)(\?v=\w+)?"/g, `$1?v=${version}"`);
 }
 
