@@ -119,58 +119,56 @@ const BRANDS_BY_REGION = {
     delivery: ['Australia Post', 'Toll'],
   },
 
-  de: {
-    food: [
-      'Ritter Sport', 'Dr. Oetker', 'Jägermeister', 'Katjes', 'Capri-Sun', 'Bahlsen', "Werther's Original",
-      'Knoppers', 'Toffifee', 'Fritz-Kola', 'Vapiano', 'Nordsee', 'Paulaner', 'Krombacher',
-    ],
-    shops: [
-      'Rewe', 'Edeka', 'Kaufland', 'Rossmann', 'MediaMarkt', 'Zalando', 'Tchibo', 'Deichmann', 'Hornbach',
-      'Obi', 'Puma', 'Jack Wolfskin',
-    ],
-    toys: ['Playmobil', 'Ravensburger', 'Steiff', 'Faber-Castell', 'Stabilo'],
-    tech: ['Siemens', 'Deutsche Telekom', 'Infineon', 'Fritz!Box', 'Sennheiser', 'Leica'],
-    money: ['Commerzbank', 'Sparkasse', 'Volksbank', 'N26', 'Trade Republic', 'Schufa', 'Munich Re'],
-    travel: ['Deutsche Bahn', 'TUI', 'Sixt', 'Condor', 'Eurowings', 'ADAC'],
-    media: ['Der Spiegel', 'ZDF', 'Tagesschau'],
-    home: [
-      'Miele', 'Braun', 'Persil', 'Vileda', 'Tesa', 'Vorwerk', 'Villeroy & Boch', 'Vaillant', 'Stihl',
-      'Hansgrohe',
-    ],
-    software: ['TeamViewer', 'Personio', 'DATEV'],
-    business: ['TÜV', 'Dekra', 'Thyssenkrupp'],
-    delivery: ['Deutsche Post', 'Hermes', 'DB Schenker', 'Lieferando'],
-  },
-
   // From countries in the EU, so nothing Swiss, Norwegian or British.
   eu: {
     food: [
       'Barilla', 'Lavazza', 'Ferrero Rocher', 'Kinder Bueno', 'Tic Tac', 'Aperol', 'San Pellegrino', 'Perrier',
       'Orangina', 'Danone', 'Bonne Maman', 'Bonduelle', 'Président', 'Heineken', 'Estrella Damm', 'Guinness',
       'Carlsberg', 'Kerrygold', 'Lurpak', 'Tayto', 'Lotus Biscoff', "Tony's Chocolonely", 'Telepizza',
+      'Ritter Sport', 'Dr. Oetker', 'Jägermeister', 'Katjes', 'Capri-Sun', 'Bahlsen', "Werther's Original",
+      'Knoppers', 'Toffifee', 'Fritz-Kola', 'Vapiano', 'Nordsee', 'Paulaner', 'Krombacher',
     ],
     shops: [
       'Leroy Merlin', 'E.Leclerc', 'Intermarché', 'Auchan', 'Monoprix', 'Fnac', 'Sephora', 'El Corte Inglés',
       'Mercadona', 'Mango', 'Desigual', 'Flying Tiger', 'JYSK', 'HEMA', 'Albert Heijn', 'Colruyt', 'C&A',
-      'Primark', 'Żabka', 'Vinted',
+      'Primark', 'Żabka', 'Vinted', 'Rewe', 'Edeka', 'Kaufland', 'Rossmann', 'MediaMarkt', 'Zalando', 'Tchibo',
+      'Deichmann', 'Hornbach', 'Obi', 'Puma', 'Jack Wolfskin',
     ],
-    toys: ['Panini', 'Miffy', 'The Smurfs', 'Moomin'],
-    tech: ['Ericsson', 'Orange', 'Telefónica', 'Alcatel', 'Bang & Olufsen', 'Mistral AI', 'Doctolib'],
-    media: ['Canal+', 'Rai', 'RTÉ', 'Arte', 'Euronews', 'Ubisoft', 'Deezer', 'Asterix'],
+    toys: [
+      'Panini', 'Miffy', 'The Smurfs', 'Moomin', 'Playmobil', 'Ravensburger', 'Steiff', 'Faber-Castell',
+      'Stabilo',
+    ],
+    tech: [
+      'Ericsson', 'Orange', 'Telefónica', 'Alcatel', 'Bang & Olufsen', 'Mistral AI', 'Doctolib', 'Siemens',
+      'Deutsche Telekom', 'Infineon', 'Fritz!Box', 'Sennheiser', 'Leica',
+    ],
+    software: ['TeamViewer', 'Personio', 'DATEV'],
+    media: [
+      'Canal+', 'Rai', 'RTÉ', 'Arte', 'Euronews', 'Ubisoft', 'Deezer', 'Asterix', 'Der Spiegel', 'ZDF',
+      'Tagesschau',
+    ],
     money: [
       'BNP Paribas', 'Crédit Agricole', 'Société Générale', 'UniCredit', 'Intesa Sanpaolo', 'BBVA', 'Rabobank',
-      'Generali', 'Nordea', 'bunq',
+      'Generali', 'Nordea', 'bunq', 'Commerzbank', 'Sparkasse', 'Volksbank', 'N26', 'Trade Republic', 'Schufa',
+      'Munich Re',
     ],
     travel: [
       'Aer Lingus', 'TAP Air Portugal', 'Iberia', 'Vueling', 'Wizz Air', 'Finnair', 'SNCF', 'Trenitalia',
       'Interrail', 'BlaBlaCar', 'Bolt', 'Ibis', 'Center Parcs', 'Vespa', 'Dacia', 'Škoda', 'Citroën',
+      'Deutsche Bahn', 'TUI', 'Sixt', 'Condor', 'Eurowings', 'ADAC',
     ],
     home: [
       'Bic Cristal', 'Tefal', 'Le Creuset', 'Smeg', "De'Longhi", 'Bialetti', 'Electrolux', 'Velux', 'Fiskars',
-      "L'Oréal", 'Garnier', 'Moulinex',
+      "L'Oréal", 'Garnier', 'Moulinex', 'Miele', 'Braun', 'Persil', 'Vileda', 'Tesa', 'Vorwerk',
+      'Villeroy & Boch', 'Vaillant', 'Stihl', 'Hansgrohe',
     ],
-    business: ['Randstad', 'Sodexo', 'Securitas', 'Kone', 'Veolia', 'Saint-Gobain'],
-    delivery: ['PostNL', 'La Poste', 'Correos', 'Poste Italiane', 'An Post', 'InPost', 'Glovo', 'Thuisbezorgd'],
+    business: [
+      'Randstad', 'Sodexo', 'Securitas', 'Kone', 'Veolia', 'Saint-Gobain', 'TÜV', 'Dekra', 'Thyssenkrupp',
+    ],
+    delivery: [
+      'PostNL', 'La Poste', 'Correos', 'Poste Italiane', 'An Post', 'InPost', 'Glovo', 'Thuisbezorgd',
+      'Deutsche Post', 'Hermes', 'DB Schenker', 'Lieferando',
+    ],
   },
 
   jp: {
@@ -257,17 +255,12 @@ const BRANDS_BY_REGION = {
 
 // Each brand is listed once above. Any that belong to a second or third region go here too.
 const ALSO_FROM = {
-  de: [
-    'Haribo', 'Adidas', 'Lidl', 'Aldi', 'Birkenstock', 'Deutsche Bank', 'Allianz', 'Lufthansa', 'Trivago',
-    'FlixBus', 'Bosch', 'Nivea', 'Kärcher', 'SAP', 'DHL',
-  ],
   eu: [
-    'Haribo', 'Nutella', 'Babybel', 'Chupa Chups', 'Philips', 'Nokia', 'TomTom', 'Spotify', 'Eurosport', 'Adidas',
-    'IKEA', 'Lidl', 'Aldi', 'H&M', 'Zara', 'Decathlon', 'LEGO', 'Birkenstock', 'Spar', 'Carrefour', 'Klarna',
-    'Santander', 'Deutsche Bank', 'Allianz', 'AXA', 'ING', 'Ryanair', 'Lufthansa', 'KLM', 'Booking.com', 'Trivago',
-    'Europcar', 'Eurostar', 'FlixBus', 'Bosch', 'Nivea', 'Kärcher', 'SAP', 'Capgemini', 'DHL', 'DPD', 'Maersk',
-    'Ritter Sport', 'Dr. Oetker', 'Jägermeister', 'Playmobil', 'Ravensburger', 'Zalando', 'MediaMarkt',
-    'Deutsche Bahn', 'Miele', 'TÜV', 'Parmalat',
+    'Haribo', 'Nutella', 'Babybel', 'Chupa Chups', 'Philips', 'Nokia', 'TomTom', 'Spotify', 'Eurosport',
+    'Adidas', 'IKEA', 'Lidl', 'Aldi', 'H&M', 'Zara', 'Decathlon', 'LEGO', 'Birkenstock', 'Spar', 'Carrefour',
+    'Klarna', 'Santander', 'Deutsche Bank', 'Allianz', 'AXA', 'ING', 'Ryanair', 'Lufthansa', 'KLM',
+    'Booking.com', 'Trivago', 'Europcar', 'Eurostar', 'FlixBus', 'Bosch', 'Nivea', 'Kärcher', 'SAP',
+    'Capgemini', 'DHL', 'DPD', 'Maersk', 'Parmalat',
   ],
   jp: ['Kikkoman', 'Sony', 'Nintendo', 'Canon', 'Epson', 'Panasonic', 'Casio', 'Uniqlo', '7-Eleven'],
   bust: [

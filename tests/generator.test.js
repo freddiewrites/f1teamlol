@@ -40,7 +40,7 @@ test('every region and length gives the right number of different sponsors', () 
 });
 
 test('a country only uses its own brands and global ones', () => {
-  for (const country of ['us', 'uk', 'eu', 'au', 'de', 'jp']) {
+  for (const country of ['us', 'uk', 'eu', 'au', 'jp']) {
     for (const team of manyTeams({ region: country })) {
       for (const id of team.brands) assert.ok(BRANDS_BY_ID.get(id).regions.some((region) => [country, 'global'].includes(region)));
     }
@@ -86,6 +86,12 @@ test('retired sponsors never come up, but their old links still work', () => {
   }
   assert.deepEqual(teamFromQuery('?supabase-stripe-racing&region=yc'), {
     brands: ['supabase', 'stripe'], style: 'racing', region: 'valley',
+  });
+});
+
+test('old Germany links open as EU ones', () => {
+  assert.deepEqual(teamFromQuery('?schufa-haribo-racing&region=de'), {
+    brands: ['schufa', 'haribo'], style: 'racing', region: 'eu',
   });
 });
 
@@ -227,7 +233,7 @@ test('the picture gets different small print each time, and it always has the ad
 test('the commentator line uses the units for the region', () => {
   const expected = {
     all: /320 km\/h.* meters/, us: /200 mph.* feet/, uk: /200 mph.* yards/, au: /320 km\/h.* meters/, valley: /200 mph.* feet/,
-    eu: /320 km\/h.* meters/, dotcom: /200 mph.* feet/, de: /320 km\/h.* meters/, jp: /320 km\/h.* meters/,
+    eu: /320 km\/h.* meters/, dotcom: /200 mph.* feet/, jp: /320 km\/h.* meters/,
     bust: /320 km\/h.* meters/,
   };
   for (const region of REGIONS) assert.match(writeRelease(generateTeam({ region })).paragraphs.at(-1), expected[region]);

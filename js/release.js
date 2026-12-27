@@ -82,7 +82,7 @@ const METRIC = { speed: '320 km/h', covers: 88.9, distance: 'meters' };
 const FEET = { speed: '200 mph', covers: 293.3, distance: 'feet' };
 const YARDS = { speed: '200 mph', covers: 97.8, distance: 'yards' };
 const UNITS = {
-  all: METRIC, us: FEET, uk: YARDS, eu: METRIC, au: METRIC, de: METRIC, jp: METRIC, valley: FEET, dotcom: FEET, bust: METRIC,
+  all: METRIC, us: FEET, uk: YARDS, eu: METRIC, au: METRIC, jp: METRIC, valley: FEET, dotcom: FEET, bust: METRIC,
 };
 
 /** Roughly how long some text takes to say, in seconds. */
