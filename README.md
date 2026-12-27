@@ -55,7 +55,7 @@ GitHub also runs these on every pull request that isn't a draft. The steps are i
 
 A link reads like the team's name, such as `?scuderia-greggs-hsbc-racing`. It can end with `&region=uk` for the chosen locale and `&note=4` for the note a friend sent with it.
 
-- Removing a brand means links that include it open a random team instead.
+- Removing a brand means links that include it open a random team instead. To stop using a brand but keep its links working, move it to `retired` in `js/brands.js`.
 - Notes are stored by their position in the list in `js/release.js`, so add new ones at the end.
 - The first links looked like `?team=greggs.hsbc&style=racing`. They still work.
 
