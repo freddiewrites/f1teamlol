@@ -40,7 +40,7 @@ test('every region and length gives the right number of different sponsors', () 
 });
 
 test('a country only uses its own brands and global ones', () => {
-  for (const country of ['us', 'uk', 'au', 'de', 'jp']) {
+  for (const country of ['us', 'uk', 'eu', 'au', 'de', 'jp']) {
     for (const team of manyTeams({ region: country })) {
       for (const id of team.brands) assert.ok(BRANDS_BY_ID.get(id).regions.some((region) => [country, 'global'].includes(region)));
     }
@@ -54,6 +54,39 @@ test('sponsors in a name come from different categories', () => {
       assert.equal(new Set(categories).size, 3);
     }
   }
+});
+
+const TECH = ['tech', 'software', 'social', 'internet', 'websites', 'search', 'ai', 'science'];
+const EVERYDAY = ['food', 'shops', 'home', 'toys'];
+const categoriesOf = (team) => team.brands.map((id) => BRANDS_BY_ID.get(id).category);
+
+test('outside the tech themes, a name has one tech sponsor at most and one everyday sponsor at least', () => {
+  for (const region of REGIONS.filter((name) => !['valley', 'dotcom'].includes(name))) {
+    for (const count of [2, 3, 4]) {
+      for (const team of manyTeams({ region, count })) {
+        const categories = categoriesOf(team);
+        assert.ok(categories.filter((category) => TECH.includes(category)).length <= 1, teamName({ ...team }));
+        assert.ok(categories.some((category) => EVERYDAY.includes(category)), teamName({ ...team }));
+      }
+    }
+  }
+});
+
+test('Worldwide has more food than tech, however many tech brands there are', () => {
+  const categories = manyTeams({ count: 3 }, 3000).flatMap(categoriesOf);
+  const share = (list) => categories.filter((category) => list.includes(category)).length / categories.length;
+  assert.ok(share(['food']) > share(TECH));
+  assert.ok(share(TECH) < 0.15);
+});
+
+test('retired sponsors never come up, but their old links still work', () => {
+  const retired = BRANDS.filter((brand) => brand.regions.includes('retired')).map((brand) => brand.id);
+  for (const region of REGIONS) {
+    for (const team of manyTeams({ region, count: 4 })) assert.ok(!team.brands.some((id) => retired.includes(id)));
+  }
+  assert.deepEqual(teamFromQuery('?supabase-stripe-racing&region=yc'), {
+    brands: ['supabase', 'stripe'], style: 'racing', region: 'valley',
+  });
 });
 
 test('recently used sponsors are avoided', () => {
@@ -194,7 +227,7 @@ test('the picture gets different small print each time, and it always has the ad
 test('the commentator line uses the units for the region', () => {
   const expected = {
     all: /320 km\/h.* meters/, us: /200 mph.* feet/, uk: /200 mph.* yards/, au: /320 km\/h.* meters/, valley: /200 mph.* feet/,
-    yc: /200 mph.* feet/, dotcom: /200 mph.* feet/, de: /320 km\/h.* meters/, jp: /320 km\/h.* meters/,
+    eu: /320 km\/h.* meters/, dotcom: /200 mph.* feet/, de: /320 km\/h.* meters/, jp: /320 km\/h.* meters/,
     bust: /320 km\/h.* meters/,
   };
   for (const region of REGIONS) assert.match(writeRelease(generateTeam({ region })).paragraphs.at(-1), expected[region]);
@@ -240,8 +273,8 @@ test('typing a very long name still finishes quickly', () => {
   assert.ok(keystrokes(long, long.map((word) => `${word}!`.replace('N', 'n'))).at(-1).time <= LONGEST_TYPING + 1);
 });
 
-test('Silicon Valley, Y Combinator, dot-com and gone bust names only use sponsors from that list', () => {
-  for (const region of ['valley', 'yc', 'dotcom', 'bust']) {
+test('Silicon Valley, dot-com and gone bust names only use sponsors from that list', () => {
+  for (const region of ['valley', 'dotcom', 'bust']) {
     for (const team of manyTeams({ region, count: 4 })) {
       for (const id of team.brands) assert.ok(BRANDS_BY_ID.get(id).regions.includes(region), `${id} in ${region}`);
     }
@@ -249,16 +282,16 @@ test('Silicon Valley, Y Combinator, dot-com and gone bust names only use sponsor
 });
 
 test('a brand can belong to more than one region', () => {
-  assert.deepEqual(BRANDS_BY_ID.get('airbnb').regions, ['global', 'valley', 'yc']);
+  assert.deepEqual(BRANDS_BY_ID.get('airbnb').regions, ['global', 'valley']);
 });
 
 test('a held sponsor stays when the region changes, and the rest come from the new region', () => {
   const team = { brands: ['greggs', 'hsbc', 'nandos'], style: 'racing', region: 'uk' };
   for (let i = 0; i < 200; i++) {
-    const { brands, region } = nextTeam(team, { region: 'yc', held: ['hsbc'], recent: team.brands });
-    assert.equal(region, 'yc');
+    const { brands, region } = nextTeam(team, { region: 'valley', held: ['hsbc'], recent: team.brands });
+    assert.equal(region, 'valley');
     assert.equal(brands[1], 'hsbc');
-    for (const id of [brands[0], brands[2]]) assert.ok(BRANDS_BY_ID.get(id).regions.includes('yc'));
+    for (const id of [brands[0], brands[2]]) assert.ok(BRANDS_BY_ID.get(id).regions.includes('valley'));
   }
 });
 

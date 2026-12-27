@@ -8,10 +8,30 @@
 import { BRANDS, BRANDS_BY_ID, slugify } from './brands.js';
 
 export const MAX_SPONSORS = 6;
-export const REGIONS = ['all', 'us', 'uk', 'au', 'de', 'jp', 'valley', 'yc', 'dotcom', 'bust'];
+export const REGIONS = ['all', 'us', 'uk', 'eu', 'au', 'de', 'jp', 'valley', 'dotcom', 'bust'];
+
+// Regions that have gone, and where their old links go now.
+const RENAMED_REGIONS = { yc: 'valley' };
 
 // These are themes more than places, so they never get a global sponsor mixed in.
-const THEMES = ['valley', 'yc', 'dotcom', 'bust'];
+const THEMES = ['valley', 'dotcom', 'bust'];
+
+// These all sound like tech, so they share one place in a name: "Greggs HSBC Slack" and never
+// "Slack Nvidia Reddit". The two tech themes are the exception, because there it's the whole point.
+const TECH = ['tech', 'software', 'social', 'internet', 'websites', 'search', 'ai', 'science'];
+const TECH_THEMES = ['valley', 'dotcom'];
+
+// How often each kind of sponsor comes up. A higher weight comes up more often, however many
+// brands are in its list. The everyday ones are the funniest, so they lead.
+const WEIGHTS = {
+  food: 5, shops: 4, home: 4, money: 4, travel: 3, tech: 2, media: 2, business: 2, delivery: 2, toys: 1,
+};
+
+// Longer names always get at least one of these, so there's something silly next to the serious ones.
+const EVERYDAY = ['food', 'shops', 'home', 'toys'];
+
+// How often Worldwide insists on a brand that's known everywhere.
+const WELL_KNOWN = 0.4;
 
 // Every name starts with "Scuderia", ends with "Racing" or "F1 Team", or does both.
 // Sponsors always sit together in between. A higher weight comes up more often.
@@ -32,26 +52,50 @@ function pickStyle(random) {
   return pick(hat, random);
 }
 
-function pickBrand({ region, used, recent, random }) {
-  const usedCategories = new Set(used.map((id) => BRANDS_BY_ID.get(id).category));
-  const available = BRANDS.filter((brand) => !used.includes(brand.id));
+/** What kind of sponsor this is. All the tech ones count as the same kind, except in a tech theme. */
+const kindOf = (brand, region) =>
+  TECH.includes(brand.category) && !TECH_THEMES.includes(region) ? 'tech' : brand.category;
 
-  // Mostly local brands, with the odd global one thrown in.
-  const wantLocal = THEMES.includes(region) || random() < 0.8;
+/** Draws a kind of sponsor first, then a brand of that kind. That way long lists don't win. */
+function pickByKind(candidates, region, random) {
+  const kinds = {};
+  for (const brand of candidates) (kinds[kindOf(brand, region)] ??= []).push(brand);
+  // A kind with only a brand or two left gets fewer tickets, so those brands don't keep coming back.
+  const hat = Object.entries(kinds).flatMap(([kind, brands]) =>
+    Array(Math.min(WEIGHTS[kind] ?? WEIGHTS.tech, Math.ceil(brands.length / 3))).fill(kind),
+  );
+  return pick(kinds[pick(hat, random)], random);
+}
+
+function pickBrand({ region, used, size, recent, random }) {
+  const usedKinds = new Set(used.map((id) => kindOf(BRANDS_BY_ID.get(id), region)));
+  const available = BRANDS.filter((brand) => !used.includes(brand.id) && !brand.regions.includes('retired'));
+
+  // Countries use mostly local brands, with the odd global one thrown in. Themes only use their own.
+  const allowGlobal = !THEMES.includes(region) && random() >= 0.8;
+  const wantWellKnown = region === 'all' && random() < WELL_KNOWN;
   const inRegion = (brand) =>
-    region === 'all' || brand.regions.includes(region) || (!wantLocal && brand.regions.includes('global'));
+    region === 'all' || brand.regions.includes(region) || (allowGlobal && brand.regions.includes('global'));
+
+  // The last sponsor has to be an everyday one if none of the others are, except in a tech theme.
+  const isLast = size > 1 && used.length === size - 1 && !TECH_THEMES.includes(region);
+  const needsEveryday = isLast && !EVERYDAY.some((kind) => usedKinds.has(kind));
+
   const isFresh = (brand) => !recent.includes(brand.id);
-  const isDifferent = (brand) => !usedCategories.has(brand.category);
+  const isDifferent = (brand) => !usedKinds.has(kindOf(brand, region));
+  const isFunny = (brand) =>
+    (!wantWellKnown || brand.regions.includes('global')) && (!needsEveryday || EVERYDAY.includes(brand.category));
 
   // Try the strictest rules first, and relax them if nothing fits.
   const attempts = [
-    (brand) => inRegion(brand) && isFresh(brand) && isDifferent(brand),
+    (brand) => inRegion(brand) && isDifferent(brand) && isFresh(brand) && isFunny(brand),
+    (brand) => inRegion(brand) && isDifferent(brand) && isFresh(brand),
     (brand) => inRegion(brand) && isDifferent(brand),
     inRegion,
   ];
   for (const rule of attempts) {
     const candidates = available.filter(rule);
-    if (candidates.length) return pick(candidates, random).id;
+    if (candidates.length) return pickByKind(candidates, region, random).id;
   }
   throw new Error(`No brands left for region "${region}"`);
 }
@@ -80,7 +124,7 @@ export function generateTeam({
     brands[spot] = id;
   }
   for (let i = 0; i < size; i++) {
-    brands[i] ??= pickBrand({ region, used: brands.filter(Boolean), recent, random });
+    brands[i] ??= pickBrand({ region, used: brands.filter(Boolean), size, recent, random });
   }
 
   return { brands, style: pickStyle(random), region };
@@ -152,7 +196,8 @@ export function teamFromQuery(query) {
   const team = params.has('team')
     ? { brands: params.get('team').split('.'), style: params.get('style') ?? '' }
     : teamFromSlug([...params.keys()][0]?.toLowerCase() ?? '');
-  const region = REGIONS.find((name) => name === params.get('region')) ?? 'all';
+  const asked = params.get('region');
+  const region = REGIONS.find((name) => name === asked || name === RENAMED_REGIONS[asked]) ?? 'all';
 
   const valid =
     team &&
