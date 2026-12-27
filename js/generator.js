@@ -8,10 +8,10 @@
 import { BRANDS, BRANDS_BY_ID, slugify } from './brands.js';
 
 export const MAX_SPONSORS = 6;
-export const REGIONS = ['all', 'us', 'uk', 'eu', 'au', 'de', 'jp', 'valley', 'dotcom', 'bust'];
+export const REGIONS = ['all', 'us', 'uk', 'eu', 'au', 'jp', 'valley', 'dotcom', 'bust'];
 
 // Regions that have gone, and where their old links go now.
-const RENAMED_REGIONS = { yc: 'valley' };
+const RENAMED_REGIONS = { yc: 'valley', de: 'eu' };
 
 // These are themes more than places, so they never get a global sponsor mixed in.
 const THEMES = ['valley', 'dotcom', 'bust'];
