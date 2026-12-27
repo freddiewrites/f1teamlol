@@ -42,6 +42,7 @@ function wrap(context, text, maxWidth) {
 
 /** Returns a PNG file of the email, with a line of small print at the bottom. */
 export async function releaseImage({ name, headline, sender, badge, color, recipients }) {
+  await document.fonts.load('600 28px Inter').catch(() => {}); // on a slow connection it may still be on its way
   smallPrint = randomSmallPrint(smallPrint);
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;

@@ -807,21 +807,26 @@ button.setting svg {
   }
 }
 
-#share-picture {
-  display: block;
-  width: 100%;
+/* An empty picture. It's the same color as the real one, so only the words are missing until that's ready. */
+.picture-frame {
   max-width: 520px;
-  height: auto;
-  aspect-ratio: 1200 / 630; /* Safari doesn't save space for a picture that isn't ready, so the box would jump */
   margin: 4px auto 16px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--side);
+  overflow: hidden;
+  background: #17181b;
 }
 
-/* Hide the description while the picture is being drawn. */
+#share-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630; /* Safari doesn't save space for a picture that isn't ready, so the box would jump */
+}
+
+/* Hide the description and the browser's missing picture icon while the picture is being drawn. */
 #share-picture:not([src]) {
-  color: transparent;
+  opacity: 0;
 }
 
 /* Then fade the picture in. */
@@ -831,7 +836,6 @@ button.setting svg {
   }
 
   #share-picture:not([src]) {
-    opacity: 0;
     transition: none;
   }
 }
