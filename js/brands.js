@@ -3,7 +3,8 @@
 // To add a brand, type it into the right list. To remove one, delete it.
 // The generator uses the groups ("food", "money") to avoid putting two similar
 // sponsors in the same name, because "KFC Barclays Canva" is funnier than
-// "KFC Subway Pizza Hut".
+// "KFC Subway Pizza Hut". How often each group comes up is set in generator.js,
+// so making a list longer doesn't make it more common.
 
 const BRANDS_BY_REGION = {
   // Known more or less everywhere. These get mixed into every country.
@@ -40,11 +41,13 @@ const BRANDS_BY_REGION = {
       'Dyson', 'Duracell', 'Velcro', 'Post-it', 'Bosch', 'Durex', 'Colgate', 'Nivea', 'Gillette',
       'Kärcher',
     ],
-    business: [
+    software: [
       'Salesforce', 'DocuSign', 'Slack', 'Zoom', 'SAP', 'Oracle', 'Workday', 'HubSpot', 'Zendesk',
-      'Mailchimp', 'SurveyMonkey', 'Adobe', 'Cisco', 'IBM', 'ServiceNow', 'Accenture', 'Deloitte', 'KPMG',
-      'PwC', 'McKinsey', 'Capgemini', 'Gartner', 'Xerox', 'WeWork', 'Regus', 'Squarespace', 'GoDaddy',
+      'Mailchimp', 'SurveyMonkey', 'Adobe', 'Cisco', 'IBM', 'ServiceNow', 'Squarespace', 'GoDaddy',
       'McAfee', 'NordVPN', 'Calendly',
+    ],
+    business: [
+      'Accenture', 'Deloitte', 'KPMG', 'PwC', 'McKinsey', 'Capgemini', 'Gartner', 'Xerox', 'WeWork', 'Regus',
     ],
     delivery: ['DHL', 'FedEx', 'UPS', 'DPD', 'Maersk'],
   },
@@ -67,8 +70,8 @@ const BRANDS_BY_REGION = {
     media: ['CNN', 'The New York Times', 'Forbes', 'BuzzFeed'],
     travel: ['Greyhound', 'Spirit Airlines', 'Motel 6', 'Amtrak', 'JetBlue', 'U-Haul'],
     home: ['WD-40', 'Tupperware', 'Roto-Rooter', 'Kleenex', 'Febreze', 'Ziploc'],
-    business: ['LegalZoom'],
-    delivery: ['DoorDash'],
+    business: ['LegalZoom', 'Cintas', 'Iron Mountain', 'ADP'],
+    delivery: ['DoorDash', 'Grubhub', 'USPS'],
   },
 
   uk: {
@@ -84,15 +87,15 @@ const BRANDS_BY_REGION = {
     ],
     money: [
       'HSBC', 'Barclays', 'Lloyds', 'NatWest', 'RBS', 'Nationwide', 'Aviva', 'Admiral',
-      'Compare the Market',
+      'Compare the Market', 'GoCardless',
     ],
     travel: [
       'British Airways', 'Virgin', 'National Express', 'Premier Inn', 'Travelodge', 'easyJet',
       'National Rail',
     ],
-    media: ['BBC', 'Radio Times', 'Auto Trader'],
+    media: ['BBC', 'Radio Times', 'Auto Trader', 'Channel 4', 'Classic FM', 'Private Eye'],
     home: ['Fairy Liquid', 'Ronseal', 'Dulux', 'Andrex', 'British Gas', 'Thames Water', 'Blu Tack'],
-    business: ['Capita', 'Rightmove'],
+    business: ['Capita', 'Rightmove', 'Serco', 'G4S', 'Rentokil', 'Pickfords'],
     delivery: ['Royal Mail', 'Evri', 'Eddie Stobart', 'Deliveroo'],
   },
 
@@ -110,8 +113,9 @@ const BRANDS_BY_REGION = {
     tech: ['Canva', 'Atlassian', 'SafetyCulture', 'Envato', 'Culture Amp', 'Whirlpool', 'Telstra', 'Optus'],
     money: ['Afterpay', 'Zip Co', 'Airwallex', 'Finder', 'Westpac', 'NRMA'],
     travel: ['Wotif', 'Qantas', 'Jetstar', 'CarsGuide', 'Carsales'],
-    home: ['Airtasker', 'Hipages', 'Domain', 'REA Group', 'Seek'],
-    business: ['MYOB', 'Xero'],
+    home: ['Victa', 'Aeroguard', 'Esky', 'Hills Hoist'],
+    websites: ['Airtasker', 'Hipages', 'Domain', 'REA Group', 'Seek'],
+    software: ['MYOB', 'Xero'],
     delivery: ['Australia Post', 'Toll'],
   },
 
@@ -133,8 +137,40 @@ const BRANDS_BY_REGION = {
       'Miele', 'Braun', 'Persil', 'Vileda', 'Tesa', 'Vorwerk', 'Villeroy & Boch', 'Vaillant', 'Stihl',
       'Hansgrohe',
     ],
-    business: ['TÜV', 'TeamViewer', 'Personio', 'DATEV'],
+    software: ['TeamViewer', 'Personio', 'DATEV'],
+    business: ['TÜV', 'Dekra', 'Thyssenkrupp'],
     delivery: ['Deutsche Post', 'Hermes', 'DB Schenker', 'Lieferando'],
+  },
+
+  // From countries in the EU, so nothing Swiss, Norwegian or British.
+  eu: {
+    food: [
+      'Barilla', 'Lavazza', 'Ferrero Rocher', 'Kinder Bueno', 'Tic Tac', 'Aperol', 'San Pellegrino', 'Perrier',
+      'Orangina', 'Danone', 'Bonne Maman', 'Bonduelle', 'Président', 'Heineken', 'Estrella Damm', 'Guinness',
+      'Carlsberg', 'Kerrygold', 'Lurpak', 'Tayto', 'Lotus Biscoff', "Tony's Chocolonely", 'Telepizza',
+    ],
+    shops: [
+      'Leroy Merlin', 'E.Leclerc', 'Intermarché', 'Auchan', 'Monoprix', 'Fnac', 'Sephora', 'El Corte Inglés',
+      'Mercadona', 'Mango', 'Desigual', 'Flying Tiger', 'JYSK', 'HEMA', 'Albert Heijn', 'Colruyt', 'C&A',
+      'Primark', 'Żabka', 'Vinted',
+    ],
+    toys: ['Panini', 'Miffy', 'The Smurfs', 'Moomin'],
+    tech: ['Ericsson', 'Orange', 'Telefónica', 'Alcatel', 'Bang & Olufsen', 'Mistral AI', 'Doctolib'],
+    media: ['Canal+', 'Rai', 'RTÉ', 'Arte', 'Euronews', 'Ubisoft', 'Deezer', 'Asterix'],
+    money: [
+      'BNP Paribas', 'Crédit Agricole', 'Société Générale', 'UniCredit', 'Intesa Sanpaolo', 'BBVA', 'Rabobank',
+      'Generali', 'Nordea', 'bunq',
+    ],
+    travel: [
+      'Aer Lingus', 'TAP Air Portugal', 'Iberia', 'Vueling', 'Wizz Air', 'Finnair', 'SNCF', 'Trenitalia',
+      'Interrail', 'BlaBlaCar', 'Bolt', 'Ibis', 'Center Parcs', 'Vespa', 'Dacia', 'Škoda', 'Citroën',
+    ],
+    home: [
+      'Bic Cristal', 'Tefal', 'Le Creuset', 'Smeg', "De'Longhi", 'Bialetti', 'Electrolux', 'Velux', 'Fiskars',
+      "L'Oréal", 'Garnier', 'Moulinex',
+    ],
+    business: ['Randstad', 'Sodexo', 'Securitas', 'Kone', 'Veolia', 'Saint-Gobain'],
+    delivery: ['PostNL', 'La Poste', 'Correos', 'Poste Italiane', 'An Post', 'InPost', 'Glovo', 'Thuisbezorgd'],
   },
 
   jp: {
@@ -148,7 +184,7 @@ const BRANDS_BY_REGION = {
     ],
     tech: [
       'Toshiba', 'Fujitsu', 'Hitachi', 'Sharp', 'Fujifilm', 'Nikon', 'Olympus', 'Brother', 'Kyocera', 'Ricoh',
-      'Konica Minolta', 'Seiko', 'Citizen',
+      'Konica Minolta', 'Seiko', 'Citizen', 'Mitsubishi Electric', 'NTT Docomo',
     ],
     media: [
       'Sega', 'Bandai Namco', 'Capcom', 'Konami', 'Square Enix', 'Tamagotchi', 'Hello Kitty',
@@ -157,7 +193,7 @@ const BRANDS_BY_REGION = {
     money: ['Nomura', 'SoftBank', 'JCB', 'Mizuho', 'Rakuten', 'PayPay'],
     travel: ['Japan Airlines', 'All Nippon Airways', 'Toyoko Inn', 'Kawasaki', 'Suzuki', 'Yamaha', 'Kubota'],
     home: ['TOTO', 'Zojirushi', 'Makita', 'YKK', 'Daikin', 'Shiseido', 'Pentel', 'Tombow'],
-    business: ['Dentsu', 'Itochu', 'Mitsubishi Electric', 'NTT Docomo'],
+    business: ['Dentsu', 'Itochu'],
     delivery: ['Japan Post', 'Yamato Transport', 'Nippon Express'],
   },
 
@@ -186,33 +222,36 @@ const BRANDS_BY_REGION = {
     business: ['Enron', 'WorldCom', 'Carillion'],
   },
 
-  // San Francisco counts. So do the ones that ended in court.
+  // San Francisco counts. So do the ones that ended in court, and startups from
+  // elsewhere that went through Y Combinator.
   valley: {
     food: ['Blue Bottle Coffee', 'Philz Coffee', 'Impossible Foods', 'Juicero'],
     tech: ['Nvidia', 'Intel', 'AMD', 'Hewlett-Packard', 'Logitech', 'GoPro', 'Fitbit', 'Roku'],
     ai: ['OpenAI', 'Anthropic', 'Perplexity', 'Databricks'],
     social: ['Discord', 'Nextdoor', 'Yelp', 'Quora', 'Craigslist', 'Patreon', 'Eventbrite'],
-    media: ['Zynga', 'Electronic Arts'],
-    shops: ['Allbirds', "Levi's", 'Gap', "Fry's Electronics", 'Stitch Fix'],
-    money: ['Silicon Valley Bank', 'Sequoia Capital', 'Andreessen Horowitz', 'Robinhood', 'Intuit'],
-    travel: ['Tesla', 'Waymo', 'Lyft'],
-    health: ['Theranos', '23andMe'],
-    business: ['Notion', 'Figma', 'Asana', 'Airtable', 'Evernote', 'Okta', 'Twilio'],
+    media: ['Zynga', 'Electronic Arts', 'Twitch', 'Substack', 'Scribd'],
+    shops: ['Allbirds', "Levi's", 'Gap', "Fry's Electronics", 'Stitch Fix', 'Honeylove', 'OpenSea'],
+    money: ['Silicon Valley Bank', 'Sequoia Capital', 'Andreessen Horowitz', 'Robinhood', 'Intuit', 'Stripe', 'Brex'],
+    travel: ['Tesla', 'Waymo', 'Lyft', 'Cruise', 'Bird', 'Boom Supersonic'],
+    science: ['Theranos', '23andMe', 'Ginkgo Bioworks', 'Gecko Robotics'],
+    software: [
+      'Notion', 'Figma', 'Asana', 'Airtable', 'Evernote', 'Okta', 'Twilio', 'GitLab', 'Zapier', 'Weebly',
+      'Heroku', 'PostHog', 'PagerDuty', 'Deel', 'Gusto', 'Rippling', 'BetterUp',
+    ],
+    delivery: ['Instacart', 'Flexport', 'ShipBob'],
   },
 
-  // Startups that went through Y Combinator, wherever they're from.
-  yc: {
-    tech: [
-      'GitLab', 'Zapier', 'Webflow', 'Weebly', 'Heroku', 'Supabase', 'PostHog', 'Retool', 'Algolia',
-      'PagerDuty', 'Fivetran', 'Mixpanel', 'Optimizely',
+  // Never picked for a new name. They're only here so old links that include them still work.
+  retired: {
+    software: [
+      'Webflow', 'Supabase', 'Retool', 'Algolia', 'Fivetran', 'Mixpanel', 'Optimizely', 'Lattice', 'Checkr',
+      'HelloSign',
     ],
-    media: ['Twitch', 'Substack', 'Scribd', 'The Athletic', 'Codecademy'],
-    shops: ['Whatnot', 'Faire', 'Meesho', 'Honeylove', 'OpenSea'],
-    money: ['Stripe', 'Brex', 'Razorpay', 'GoCardless', 'Groww', 'SmartAsset', 'CoinTracker'],
-    travel: ['Cruise', 'Bird', 'Boom Supersonic'],
-    science: ['Ginkgo Bioworks', 'Helion Energy', 'Rigetti Computing', 'Stoke Space', 'Gecko Robotics'],
-    business: ['Deel', 'Gusto', 'Rippling', 'Lattice', 'BetterUp', 'Checkr', 'HelloSign'],
-    delivery: ['Instacart', 'Rappi', 'Zepto', 'Flexport', 'ShipBob'],
+    media: ['The Athletic', 'Codecademy'],
+    shops: ['Whatnot', 'Faire', 'Meesho'],
+    money: ['Razorpay', 'Groww', 'SmartAsset', 'CoinTracker'],
+    science: ['Helion Energy', 'Rigetti Computing', 'Stoke Space'],
+    delivery: ['Rappi', 'Zepto'],
   },
 };
 
@@ -221,6 +260,14 @@ const ALSO_FROM = {
   de: [
     'Haribo', 'Adidas', 'Lidl', 'Aldi', 'Birkenstock', 'Deutsche Bank', 'Allianz', 'Lufthansa', 'Trivago',
     'FlixBus', 'Bosch', 'Nivea', 'Kärcher', 'SAP', 'DHL',
+  ],
+  eu: [
+    'Haribo', 'Nutella', 'Babybel', 'Chupa Chups', 'Philips', 'Nokia', 'TomTom', 'Spotify', 'Eurosport', 'Adidas',
+    'IKEA', 'Lidl', 'Aldi', 'H&M', 'Zara', 'Decathlon', 'LEGO', 'Birkenstock', 'Spar', 'Carrefour', 'Klarna',
+    'Santander', 'Deutsche Bank', 'Allianz', 'AXA', 'ING', 'Ryanair', 'Lufthansa', 'KLM', 'Booking.com', 'Trivago',
+    'Europcar', 'Eurostar', 'FlixBus', 'Bosch', 'Nivea', 'Kärcher', 'SAP', 'Capgemini', 'DHL', 'DPD', 'Maersk',
+    'Ritter Sport', 'Dr. Oetker', 'Jägermeister', 'Playmobil', 'Ravensburger', 'Zalando', 'MediaMarkt',
+    'Deutsche Bahn', 'Miele', 'TÜV', 'Parmalat',
   ],
   jp: ['Kikkoman', 'Sony', 'Nintendo', 'Canon', 'Epson', 'Panasonic', 'Casio', 'Uniqlo', '7-Eleven'],
   bust: [
@@ -231,9 +278,8 @@ const ALSO_FROM = {
     'Google', 'Apple', 'GitHub', 'Dropbox', 'Facebook', 'Instagram', 'WhatsApp', 'LinkedIn', 'Pinterest',
     'Reddit', 'Strava', 'Netflix', 'YouTube', 'Wikipedia', 'eBay', 'PayPal', 'Visa', 'Airbnb', 'Uber',
     'Salesforce', 'DocuSign', 'Slack', 'Zoom', 'Workday', 'SurveyMonkey', 'Adobe', 'Cisco', 'ServiceNow',
-    'DoorDash',
+    'DoorDash', 'Coinbase',
   ],
-  yc: ['Airbnb', 'Dropbox', 'Reddit', 'Coinbase', 'DoorDash'],
 };
 
 /** Turns a brand name into something safe for a web address: "Nando's" becomes "nandos". */
