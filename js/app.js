@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 const REMEMBERED_BRANDS = 24;
 const INBOX_LIMIT = 40;
 const NAMES_BEFORE_TIP = 3;
+const PICTURE_DELAY = 500; // milliseconds
 
 // Everything the page needs to remember. Change this, then call render().
 const state = {
@@ -39,6 +40,7 @@ const linkTo = (team, note) => new URL(queryFor(team, note), location.href).href
 function openEmail(email) {
   state.open = email;
   email.read = true;
+  preparePicture();
   // Let go of any sponsor that isn't in this email.
   state.held = new Set(email.team.brands.filter((id) => state.held.has(id)));
   history.replaceState(history.state, '', queryFor(email.team, email.note));
@@ -331,6 +333,7 @@ function renderTyping({ words, at }, fullWords, sponsors, starts) {
 function typeInto(team) {
   const old = state.open.team;
   waitingTeam = team;
+  clearTimeout(pictureTimer); // this email is on its way out, so it won't need a picture
   addToHistory(team);
   renderControls();
   if (!canMove()) return finishTyping();
@@ -465,10 +468,35 @@ const hasShareMenu = () => Boolean(navigator.share) && isTouch();
 const canSharePictures = () =>
   hasShareMenu() && Boolean(navigator.canShare?.({ files: [new File([''], 'test.png', { type: 'image/png' })] }));
 
-let picture = null; // the picture of the open email, once it's ready
+let picture = null; // the picture of the open email, or null if nobody has started drawing it
+let pictureTimer = null;
 let note = ''; // the note your friend sees when they open the link
 
-$('share').addEventListener('click', async () => {
+/** Draws the picture of the open email and puts it in the Share box. It can wait for something else first. */
+async function drawPicture(waitFor) {
+  clearTimeout(pictureTimer);
+  const { release } = state.open;
+  const thisPicture = Promise.resolve(waitFor).then(() => releaseImage(release)).catch(() => null);
+  picture = thisPicture;
+  const file = await thisPicture;
+  if (thisPicture !== picture) return; // another email was opened since
+  if (file) $('share-picture').src = URL.createObjectURL(file);
+  else picture = null; // it failed, so try again next time
+}
+
+/**
+ * Gets the picture ready while you're reading, so it's already there when you press Share. The short
+ * wait lets the page finish moving, and skips emails that you go straight past.
+ */
+function preparePicture() {
+  URL.revokeObjectURL($('share-picture').src); // forget the last one
+  $('share-picture').removeAttribute('src');
+  picture = null;
+  clearTimeout(pictureTimer);
+  pictureTimer = setTimeout(drawPicture, PICTURE_DELAY);
+}
+
+$('share').addEventListener('click', () => {
   finishTyping();
   const { release } = state.open;
   note = randomNote(note);
@@ -478,17 +506,12 @@ $('share').addEventListener('click', async () => {
   $('send-picture').textContent = canSharePictures() ? 'Send the picture' : 'Save the picture';
   $('copy').hidden = hasShareMenu();
   $('share-picture').alt = `${release.name} ${release.headline}`;
-  $('share-picture').removeAttribute('src');
   $('share-box').showModal();
 
-  // Drawing takes a moment, so let the box finish sliding first.
-  const slide = Promise.allSettled($('share-box').getAnimations().map((animation) => animation.finished));
-  const thisPicture = slide.then(() => releaseImage(release)).catch(() => null);
-  picture = thisPicture;
-  const file = await thisPicture;
-  if (!file || thisPicture !== picture) return; // it failed, or Share was opened again since
-  URL.revokeObjectURL($('share-picture').src); // forget the last one
-  $('share-picture').src = URL.createObjectURL(file);
+  // If you were too quick, draw the picture now. That takes a moment, so let the box finish sliding first.
+  if (!picture) {
+    drawPicture(Promise.allSettled($('share-box').getAnimations().map((animation) => animation.finished)));
+  }
 });
 
 // Send one thing at a time. An iPhone names its share menu after whatever is in it, and with
