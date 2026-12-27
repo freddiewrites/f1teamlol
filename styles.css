@@ -97,7 +97,10 @@ a {
   -webkit-tap-highlight-color: transparent; /* no gray flash in Safari */
 }
 
+/* Holding a button or dragging over it doesn't select its label. The team name can still be copied. */
 button:not(h1 button) {
+  -webkit-user-select: none; /* Safari only knows this spelling */
+  user-select: none;
   transition: scale 0.18s, opacity 0.18s, background-color 0.12s, color 0.12s;
 }
 
