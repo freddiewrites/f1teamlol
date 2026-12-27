@@ -16,7 +16,10 @@
   --line: light-dark(#e3e5e9, #33363c);
   --edge: light-dark(#8b909a, #7b808b);
   --accent: light-dark(#c4121f, #f0525c);
-  --accent-ink: light-dark(#ffffff, #17181b);
+  --button: light-dark(#c4121f, #d62839); /* a deeper red than the accent in dark mode, so white text is easy to read on it */
+  --button-ink: #ffffff;
+  --soft: light-dark(#eff0f3, #2a2d32);
+  --soft-hover: light-dark(#e5e7eb, #34373d);
   --mark: light-dark(#fff0a8, #5b4d0b);
   --mark-ink: light-dark(#1b1d21, #fff3b8);
   --warning-sign: light-dark(#b25a00, #f5b83d);
@@ -71,12 +74,25 @@ select {
   cursor: pointer;
 }
 
+/* Everything but the main button gets a gray fill, so the red one leads. */
+#share,
+#settings-button,
+#send-picture,
+.stepper,
+select,
+.sample {
+  border-color: transparent;
+  background-color: var(--soft);
+}
+
 /* Draw our own arrow, because the built-in one sits too close to the edge. */
 select {
   appearance: none;
-  padding-right: 38px;
-  background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 21px center / 6px 6px no-repeat,
-    linear-gradient(-45deg, transparent 50%, currentColor 50%) right 15px center / 6px 6px no-repeat;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23858a95' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 15px center;
+  background-size: 12px 8px;
+  background-repeat: no-repeat;
 }
 
 select option {
@@ -122,11 +138,11 @@ button:active:not(h1 button) {
 
 @media (hover: hover) {
   :is(#share, #settings-button, #send-picture, .stepper button):hover:enabled {
-    background-color: var(--side);
+    background-color: var(--soft-hover);
   }
 
   :is(#another, #send-link):hover:not([aria-disabled='true']) {
-    background-color: color-mix(in srgb, var(--accent), black 12%);
+    background-color: color-mix(in srgb, var(--button), black 12%);
   }
 
   :is(header button, #copy):hover {
@@ -233,6 +249,13 @@ h2 {
   font-size: 14px;
 }
 
+/* Digits that are all the same width, so the times line up. */
+time,
+#unread,
+#count {
+  font-variant-numeric: tabular-nums;
+}
+
 #emails span {
   grid-column: 1 / -1;
   overflow: hidden;
@@ -244,10 +267,12 @@ h2 {
   background: var(--paper);
 }
 
-#emails .unread b,
+#emails .unread b {
+  font-weight: 600;
+}
+
 #emails .unread span {
   color: var(--ink);
-  font-weight: 600;
 }
 
 #emails .unread::before {
@@ -271,11 +296,17 @@ main {
 }
 
 h1 {
-  max-width: 24em;
-  font-size: clamp(26px, 3.1vw, 40px);
+  max-width: 680px; /* the same as the message */
+  font-size: clamp(26px, 2.6vw, 36px);
   font-weight: 600;
   line-height: 1.28;
   letter-spacing: -0.018em;
+  text-wrap: balance; /* lines of a similar length */
+}
+
+/* Try not to leave a word alone on the last line. */
+p {
+  text-wrap: pretty;
 }
 
 .no-script {
@@ -400,7 +431,7 @@ article {
   position: relative;
   display: flex;
   align-items: center;
-  border: 1px solid var(--edge);
+  border: 1px solid transparent;
   border-radius: 22px;
   font-weight: 500;
   font-size: 15px;
@@ -444,10 +475,13 @@ article {
   text-align: center;
 }
 
+/* The space below keeps who it's from apart from what it says. */
 .from {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-bottom: 8px;
   font-size: 15px;
   line-height: 1.4;
 }
@@ -462,10 +496,15 @@ article {
   color: var(--quiet);
 }
 
+/* The time only shares a line with the sender, so the recipients can use the full width. */
+.from b {
+  padding-right: 76px;
+}
+
 #time {
-  flex: none;
-  align-self: start;
-  margin-left: auto;
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 #badge {
@@ -480,11 +519,15 @@ article {
 }
 
 #forwarded {
-  padding: 14px 18px 16px;
-  border-left: 3px solid var(--accent);
+  padding: 16px 18px 18px;
+  border-radius: 12px;
   background: var(--side);
   color: var(--quiet);
   font-size: 15px;
+}
+
+#forwarded p {
+  text-wrap: balance;
 }
 
 #note {
@@ -498,6 +541,7 @@ article {
 #warning {
   display: flex;
   gap: 8px;
+  margin: -6px 0 4px;
   color: var(--quiet);
   font-size: 15px;
 }
@@ -514,7 +558,7 @@ article {
 
 #story {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
 #radio {
@@ -624,9 +668,9 @@ footer button {
 
 #another,
 #send-link {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--button-ink);
 }
 
 /* Boxes that open over the page */
@@ -775,7 +819,7 @@ button.setting {
 
 button.setting svg {
   width: 8px;
-  margin-right: 14px;
+  margin-right: 17px; /* under the arrow in the menu above it */
   fill: none;
   stroke: var(--quiet);
   stroke-width: 1.8;
@@ -928,7 +972,7 @@ button.setting svg {
   gap: 12px;
   height: 40px;
   padding: 0 16px;
-  border: 1px solid var(--edge);
+  border: 1px solid transparent;
   border-radius: 20px;
   font-size: 15px;
   font-weight: 500;
@@ -942,9 +986,9 @@ button.setting svg {
 }
 
 .main-sample {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--button-ink);
   font-weight: 600;
 }
 
@@ -1112,6 +1156,16 @@ button.setting svg {
 
   .show-inbox #inbox {
     display: block;
+  }
+
+  /* Line the inbox up with the bar above it. */
+  #inbox h2,
+  #emails button {
+    padding-inline: var(--gutter);
+  }
+
+  #emails .unread::before {
+    left: calc(var(--gutter) - 12px);
   }
 
   .show-inbox main {
