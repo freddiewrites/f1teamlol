@@ -125,49 +125,38 @@ const BRANDS_BY_REGION = {
       'Barilla', 'Lavazza', 'Ferrero Rocher', 'Kinder Bueno', 'Tic Tac', 'Aperol', 'San Pellegrino', 'Perrier',
       'Orangina', 'Danone', 'Bonne Maman', 'Bonduelle', 'Président', 'Heineken', 'Estrella Damm', 'Guinness',
       'Carlsberg', 'Kerrygold', 'Lurpak', 'Tayto', 'Lotus Biscoff', "Tony's Chocolonely", 'Telepizza',
-      'Ritter Sport', 'Dr. Oetker', 'Jägermeister', 'Katjes', 'Capri-Sun', 'Bahlsen', "Werther's Original",
-      'Knoppers', 'Toffifee', 'Fritz-Kola', 'Vapiano', 'Nordsee', 'Paulaner', 'Krombacher',
+      'Ritter Sport', 'Dr. Oetker', 'Jägermeister', 'Capri-Sun', "Werther's Original", 'Toffifee', 'Vapiano',
+      'Paulaner',
     ],
     shops: [
       'Leroy Merlin', 'E.Leclerc', 'Intermarché', 'Auchan', 'Monoprix', 'Fnac', 'Sephora', 'El Corte Inglés',
       'Mercadona', 'Mango', 'Desigual', 'Flying Tiger', 'JYSK', 'HEMA', 'Albert Heijn', 'Colruyt', 'C&A',
-      'Primark', 'Żabka', 'Vinted', 'Rewe', 'Edeka', 'Kaufland', 'Rossmann', 'MediaMarkt', 'Zalando', 'Tchibo',
-      'Deichmann', 'Hornbach', 'Obi', 'Puma', 'Jack Wolfskin',
+      'Primark', 'Żabka', 'Vinted', 'Kaufland', 'MediaMarkt', 'Zalando', 'Puma', 'Jack Wolfskin',
     ],
-    toys: [
-      'Panini', 'Miffy', 'The Smurfs', 'Moomin', 'Playmobil', 'Ravensburger', 'Steiff', 'Faber-Castell',
-      'Stabilo',
-    ],
+    toys: ['Panini', 'Miffy', 'The Smurfs', 'Moomin', 'Playmobil', 'Ravensburger', 'Steiff', 'Faber-Castell'],
     tech: [
       'Ericsson', 'Orange', 'Telefónica', 'Alcatel', 'Bang & Olufsen', 'Mistral AI', 'Doctolib', 'Siemens',
-      'Deutsche Telekom', 'Infineon', 'Fritz!Box', 'Sennheiser', 'Leica',
+      'Deutsche Telekom', 'Sennheiser', 'Leica',
     ],
-    software: ['TeamViewer', 'Personio', 'DATEV'],
-    media: [
-      'Canal+', 'Rai', 'RTÉ', 'Arte', 'Euronews', 'Ubisoft', 'Deezer', 'Asterix', 'Der Spiegel', 'ZDF',
-      'Tagesschau',
-    ],
+    software: ['TeamViewer'],
+    media: ['Canal+', 'Rai', 'RTÉ', 'Arte', 'Euronews', 'Ubisoft', 'Deezer', 'Asterix', 'Der Spiegel'],
     money: [
       'BNP Paribas', 'Crédit Agricole', 'Société Générale', 'UniCredit', 'Intesa Sanpaolo', 'BBVA', 'Rabobank',
-      'Generali', 'Nordea', 'bunq', 'Commerzbank', 'Sparkasse', 'Volksbank', 'N26', 'Trade Republic', 'Schufa',
-      'Munich Re',
+      'Generali', 'Nordea', 'bunq', 'Commerzbank', 'N26',
     ],
     travel: [
       'Aer Lingus', 'TAP Air Portugal', 'Iberia', 'Vueling', 'Wizz Air', 'Finnair', 'SNCF', 'Trenitalia',
       'Interrail', 'BlaBlaCar', 'Bolt', 'Ibis', 'Center Parcs', 'Vespa', 'Dacia', 'Škoda', 'Citroën',
-      'Deutsche Bahn', 'TUI', 'Sixt', 'Condor', 'Eurowings', 'ADAC',
+      'Deutsche Bahn', 'TUI', 'Sixt',
     ],
     home: [
       'Bic Cristal', 'Tefal', 'Le Creuset', 'Smeg', "De'Longhi", 'Bialetti', 'Electrolux', 'Velux', 'Fiskars',
-      "L'Oréal", 'Garnier', 'Moulinex', 'Miele', 'Braun', 'Persil', 'Vileda', 'Tesa', 'Vorwerk',
-      'Villeroy & Boch', 'Vaillant', 'Stihl', 'Hansgrohe',
+      "L'Oréal", 'Garnier', 'Moulinex', 'Miele', 'Braun', 'Persil', 'Vileda', 'Villeroy & Boch', 'Stihl',
     ],
-    business: [
-      'Randstad', 'Sodexo', 'Securitas', 'Kone', 'Veolia', 'Saint-Gobain', 'TÜV', 'Dekra', 'Thyssenkrupp',
-    ],
+    business: ['Randstad', 'Sodexo', 'Securitas', 'Kone', 'Veolia', 'Saint-Gobain', 'TÜV', 'Thyssenkrupp'],
     delivery: [
       'PostNL', 'La Poste', 'Correos', 'Poste Italiane', 'An Post', 'InPost', 'Glovo', 'Thuisbezorgd',
-      'Deutsche Post', 'Hermes', 'DB Schenker', 'Lieferando',
+      'Deutsche Post', 'Hermes',
     ],
   },
 
@@ -243,13 +232,24 @@ const BRANDS_BY_REGION = {
   retired: {
     software: [
       'Webflow', 'Supabase', 'Retool', 'Algolia', 'Fivetran', 'Mixpanel', 'Optimizely', 'Lattice', 'Checkr',
-      'HelloSign',
+      'HelloSign', 'Personio', 'DATEV',
     ],
-    media: ['The Athletic', 'Codecademy'],
-    shops: ['Whatnot', 'Faire', 'Meesho'],
-    money: ['Razorpay', 'Groww', 'SmartAsset', 'CoinTracker'],
+    media: ['The Athletic', 'Codecademy', 'ZDF', 'Tagesschau'],
+    shops: [
+      'Whatnot', 'Faire', 'Meesho', 'Rewe', 'Edeka', 'Rossmann', 'Tchibo', 'Deichmann', 'Hornbach', 'Obi',
+    ],
+    money: [
+      'Razorpay', 'Groww', 'SmartAsset', 'CoinTracker', 'Sparkasse', 'Volksbank', 'Trade Republic', 'Schufa',
+      'Munich Re',
+    ],
     science: ['Helion Energy', 'Rigetti Computing', 'Stoke Space'],
-    delivery: ['Rappi', 'Zepto'],
+    delivery: ['Rappi', 'Zepto', 'DB Schenker', 'Lieferando'],
+    food: ['Katjes', 'Bahlsen', 'Knoppers', 'Fritz-Kola', 'Nordsee', 'Krombacher'],
+    toys: ['Stabilo'],
+    tech: ['Infineon', 'Fritz!Box'],
+    travel: ['Condor', 'Eurowings', 'ADAC'],
+    home: ['Tesa', 'Vorwerk', 'Vaillant', 'Hansgrohe'],
+    business: ['Dekra'],
   },
 };
 
