@@ -250,6 +250,7 @@ function stopTyping() {
   waitingTeam = null;
   cancelAnimationFrame(typingFrame);
   document.body.classList.remove('typing');
+  $('subject').classList.remove('fixed-lines');
   return team;
 }
 
@@ -275,22 +276,55 @@ const wordsOf = (team, ids) => [
 ];
 
 /**
+ * Finds where each line of a full subject starts, as a list of letter positions for each word.
+ * The lines are then fixed while typing. Otherwise a tight line could wrap back and forth, because
+ * a half-typed word is a hair wider or narrower than a whole one.
+ */
+function lineStarts(fullWords, sponsors) {
+  $('subject').classList.remove('fixed-lines');
+  renderTyping({ words: fullWords }, fullWords, sponsors, []);
+  const range = document.createRange();
+  let lineTop = null;
+  let piece = $('subject').firstElementChild;
+  const starts = fullWords.map((full) => {
+    if (!full) return [];
+    const text = piece.firstElementChild.firstChild;
+    piece = piece.nextElementSibling;
+    return [...full.matchAll(/\S/g)].map(({ index }) => index).filter((index) => {
+      range.setStart(text, index);
+      range.setEnd(text, index + 1);
+      const { top } = range.getBoundingClientRect();
+      const isNewLine = lineTop !== null && top - lineTop > 4;
+      lineTop = top;
+      return isNewLine;
+    });
+  });
+  $('subject').classList.add('fixed-lines');
+  return starts;
+}
+
+/**
  * Shows the subject partway through typing. The letters that aren't there yet still take up their
  * space, invisibly. So every word starts out on the right line instead of jumping down to it later.
  */
-function renderTyping({ words, at }, fullWords, sponsors) {
+function renderTyping({ words, at }, fullWords, sponsors, starts) {
   $('subject').replaceChildren(...fullWords.flatMap((full, i) => {
     if (!full) return [];
-    const word = words[i];
     const isSponsor = i > 0 && i <= sponsors.length;
     const held = state.held.has(sponsors[i - 1]);
+    const startsLine = (index) => starts[i]?.includes(index);
+    const letters = [...full.split('').entries()].map(([index, letter]) => {
+      if (letter === ' ' && startsLine(index + 1)) return '\n';
+      return index > 0 && full[index - 1] !== ' ' && startsLine(index) ? `\n${letter}` : letter;
+    });
+    const typed = words[i].length;
     const piece = make(held ? 'mark' : 'span');
     if (isSponsor) piece.classList.add('sponsor');
-    piece.append(make(isSponsor && !held ? 'u' : 'span', word));
+    piece.append(make(isSponsor && !held ? 'u' : 'span', letters.slice(0, typed).join('')));
     if (i === at) piece.append(make('span', '', { class: 'cursor' }));
-    if (word !== full) piece.append(make('span', full.slice(word.length), { class: 'untyped' }));
-    return [piece, plainText(' ')];
-  }));
+    if (typed < full.length) piece.append(make('span', letters.slice(typed).join(''), { class: 'untyped' }));
+    return [plainText(startsLine(0) ? '\n' : ' '), piece];
+  }).slice(1));
 }
 
 /** Rubs out the sponsors that are leaving and types in the new ones, then delivers the email. */
@@ -315,6 +349,7 @@ function typeInto(team) {
   backToTop();
   const start = performance.now();
   let shown = null;
+  let starts;
   const draw = (now) => {
     const key = keys.findLast(({ time }) => time <= now - start);
     if (key === keys.at(-1)) { // also true if there was nothing to type
@@ -323,8 +358,12 @@ function typeInto(team) {
       return;
     }
     if (key && key !== shown) { // there's a new letter
+      const fullWords = key.typing ? to : from;
+      glide(() => {
+        if (key.typing !== shown?.typing) starts = lineStarts(fullWords, before);
+        renderTyping(key, fullWords, before, starts);
+      });
       shown = key;
-      glide(() => renderTyping(key, key.typing ? to : from, before));
     }
     typingFrame = requestAnimationFrame(draw);
   };
