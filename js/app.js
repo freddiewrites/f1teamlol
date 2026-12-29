@@ -329,6 +329,23 @@ function renderTyping({ words, at }, fullWords, sponsors, starts) {
   }).slice(1));
 }
 
+/**
+ * Leaves the cursor beside the last letter for a moment. It's put there by position, because in
+ * the flow of the text, some browsers move it to a line of its own when they balance the lines.
+ */
+function showLeavingCursor() {
+  const headline = $('subject').lastChild;
+  const lastLetter = document.createRange();
+  lastLetter.setStart(headline, headline.length - 1);
+  lastLetter.setEnd(headline, headline.length);
+  const letter = lastLetter.getBoundingClientRect();
+  const subject = $('subject').getBoundingClientRect();
+  const cursor = make('span', '', { class: 'cursor leaving' });
+  cursor.style.left = `${letter.right - subject.left}px`;
+  cursor.style.top = `${letter.top + letter.height / 2 - subject.top}px`;
+  $('subject').append(cursor);
+}
+
 /** Rubs out the sponsors that are leaving and types in the new ones, then delivers the email. */
 function typeInto(team) {
   const old = state.open.team;
@@ -357,7 +374,7 @@ function typeInto(team) {
     const key = keys.findLast(({ time }) => time <= now - start);
     if (key === keys.at(-1)) { // also true if there was nothing to type
       finishTyping();
-      if (key?.at === to.length - 1) $('subject').append(make('span', '', { class: 'cursor leaving' }));
+      if (key?.at === to.length - 1) showLeavingCursor();
       return;
     }
     if (key && key !== shown) { // there's a new letter
