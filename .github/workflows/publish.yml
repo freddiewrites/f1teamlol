@@ -1,0 +1,46 @@
+# Puts the site live at manysponsors.com each time something is merged into main.
+# If a step fails, the live site stays as it was.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button to the Actions tab, for publishing by hand
+
+# Read the code and publish to GitHub Pages, nothing else.
+permissions:
+  contents: read
+  pages: write
+  id-token: write # proves to GitHub Pages that the files come from this repo
+
+# One at a time. If two merges land together, the second waits for the first to finish.
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    name: Publish the site
+    if: ${{ github.ref == 'refs/heads/main' }} # the button can be pressed on any branch, so check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false # there are no packages to cache
+      # Only changes GitHub's temporary copy. Nothing is saved back to the repo.
+      - name: Add file versions to index.html
+        run: node scripts/stamp.js
+      # The attempt number keeps "Re-run jobs" working. Two uploads with the same name would clash.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+          name: site-${{ github.run_attempt }}
+      - id: publish
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: site-${{ github.run_attempt }}
