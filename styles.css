@@ -296,6 +296,7 @@ main {
 }
 
 h1 {
+  position: relative; /* for the cursor */
   max-width: 680px; /* the same as the message */
   font-size: clamp(26px, 2.6vw, 36px);
   font-weight: 600;
@@ -391,9 +392,14 @@ h1 button[aria-pressed="true"] u {
   background: var(--accent);
 }
 
-/* It waits a moment after the last letter, then fades. */
+/* It waits a moment after the last letter, then fades. js/app.js sets where its middle goes. */
 .cursor.leaving {
+  position: absolute;
   animation: leave 0.2s 0.35s forwards;
+}
+
+.cursor.leaving::after {
+  translate: 0 -50%;
 }
 
 @keyframes leave {
