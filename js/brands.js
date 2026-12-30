@@ -70,7 +70,7 @@ const BRANDS_BY_REGION = {
     media: ['CNN', 'The New York Times', 'Forbes', 'BuzzFeed'],
     travel: ['Greyhound', 'Spirit Airlines', 'Motel 6', 'Amtrak', 'JetBlue', 'U-Haul'],
     home: ['WD-40', 'Tupperware', 'Roto-Rooter', 'Kleenex', 'Febreze', 'Ziploc'],
-    business: ['LegalZoom', 'Cintas', 'Iron Mountain', 'ADP'],
+    business: ['LegalZoom', 'Cintas', 'Iron Mountain', 'ADP', 'Lockheed Martin'],
     delivery: ['DoorDash', 'Grubhub', 'USPS'],
   },
 
